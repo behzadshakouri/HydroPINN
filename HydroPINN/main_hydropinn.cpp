@@ -1,4 +1,5 @@
 #include "hydropinnwindow.h"
+#include "watershed_data_dialog.h"
 
 #include <QAction>
 #include <QApplication>
@@ -425,6 +426,19 @@ void configureBatchGui(HydroPINNWindow& window)
 
 int main(int argc, char *argv[])
 {
+    if(argc==2 && std::string(argv[1])=="--capabilities") {
+        std::cout << "{\"gistoohq_bridge\":1,\"validate_package\":true,\"schema\":\"HydroPINNExport1.2\"}\n";
+        return 0;
+    }
+    if(argc==2 && (std::string(argv[1])=="--help" || std::string(argv[1])=="-h")) {
+        std::cout << "HydroPINN [--open-package DIRECTORY] [--allow-package-warnings]\n";
+        return 0;
+    }
+    if(argc>=2 && std::string(argv[1])=="--validate-package") {
+        if(argc!=3 && !(argc==4 && std::string(argv[3])=="--allow-package-warnings")) {std::cerr<<"Usage: --validate-package DIRECTORY [--allow-package-warnings]\n";return 2;}
+        try {validateDownloadedWatershedPackage(QString::fromLocal8Bit(argv[2]),argc==4);std::cout<<"Package QC, checksums and native input contract accepted.\n";return 0;}
+        catch(const std::exception& e){std::cerr<<e.what()<<"\n";return 1;}
+    }
 #if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
     QCoreApplication::setAttribute(Qt::AA_EnableHighDpiScaling);
     QCoreApplication::setAttribute(Qt::AA_UseHighDpiPixmaps);
@@ -442,22 +456,29 @@ int main(int argc, char *argv[])
         configureContextSpecificPlotButtons(window);
         installR2LogEnhancer(window);
         configureBatchGui(window);
+        installWatershedDataWorkflow(window);
+        const QStringList arguments=app.arguments();
+        if(arguments.contains("--open-package")) {
+            int index=arguments.indexOf("--open-package");
+            if(index+1>=arguments.size())throw std::invalid_argument("--open-package needs a directory");
+            selectDownloadedWatershedPackage(window,arguments[index+1],arguments.contains("--allow-package-warnings"));
+        }
         window.show();
         return app.exec();
     }
     catch (const c10::Error &e) {
         std::cerr << "LibTorch error:\n" << e.what() << std::endl;
-        QMessageBox::critical(nullptr, "HydroPINN - LibTorch error", QString::fromStdString(e.what()));
+        if(argc==1) QMessageBox::critical(nullptr, "HydroPINN - LibTorch error", QString::fromStdString(e.what()));
         return EXIT_FAILURE;
     }
     catch (const std::exception &e) {
         std::cerr << "Application error:\n" << e.what() << std::endl;
-        QMessageBox::critical(nullptr, "HydroPINN - Error", QString::fromUtf8(e.what()));
+        if(argc==1) QMessageBox::critical(nullptr, "HydroPINN - Error", QString::fromUtf8(e.what()));
         return EXIT_FAILURE;
     }
     catch (...) {
         std::cerr << "Unknown application error." << std::endl;
-        QMessageBox::critical(nullptr, "HydroPINN - Error", "Unknown application error.");
+        if(argc==1) QMessageBox::critical(nullptr, "HydroPINN - Error", "Unknown application error.");
         return EXIT_FAILURE;
     }
 }

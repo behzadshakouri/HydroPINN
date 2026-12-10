@@ -93,6 +93,7 @@ system(python3 $$system_quote($$REDUCED_RESERVOIR_GENERATOR))
 
 SOURCES += \
     HydroPINN/main_hydropinn.cpp \
+    HydroPINN/watershed_data_dialog.cpp \
     $$GISTOHQ_PINN_WINDOW \
     HydroPINN/input_output_plot.cpp \
     HydroPINN/sweep_manager.cpp \
@@ -181,3 +182,5 @@ HEADERS += \
 qnx: target.path = /tmp/$${TARGET}/bin
 else: unix:!android: target.path = /opt/$${TARGET}/bin
 !isEmpty(target.path): INSTALLS += target
+
+HEADERS += HydroPINN/watershed_data_dialog.h HydroPINN/watershed_data_request.h

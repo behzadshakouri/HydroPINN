@@ -114,6 +114,11 @@ make -j2
 
 ## Data and workflow
 
+Use **Data → Get watershed data…** to call GIStoOHQ’s downloader, review QC and
+load a validated export. GIStoOHQ can also open its export in HydroPINN. See
+[the two-way data handoff](docs/GISTOOHQ_INTEGRATION.md) for installation,
+provider scope, cancellation and validation rules.
+
 Start with the application's synthetic data to check the workflow before using
 observed data. For watershed packages, follow the documented variable, unit,
 validity-mask and time-coordinate contract. Training, evaluation and inference
