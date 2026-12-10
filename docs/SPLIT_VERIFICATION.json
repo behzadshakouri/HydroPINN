@@ -1,0 +1,17 @@
+{
+  "source_commit": "3418e56b5228fd4f3d92cf78af1edfb38ab9d625",
+  "filtered_base": "7dbe4259d2d843bf8727666b2b473e025c703360",
+  "retained_commits": 680,
+  "copied_paths": 892,
+  "source_differences_excluding_gitignore": [],
+  "submodule": "a1cd112419f7da5ea28401d6bfc113488f463a27 Utilities (remotes/origin/update-timeseries-14-ga1cd112)",
+  "scientific_core_test": "PASS",
+  "research_fits": 0,
+  "original_checkout_modified": false,
+  "credential_pattern_scan": {
+    "retained_blobs_checked": 2163,
+    "matches": 0,
+    "scope": "Common GitHub tokens, AWS access-key IDs and private-key headers; not a complete security audit"
+  },
+  "first_build": "Stopped on missing TimeSeriesSet.h because qmake preceded submodule restoration; corrected configuration is building"
+}

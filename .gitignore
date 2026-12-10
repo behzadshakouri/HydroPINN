@@ -117,3 +117,12 @@ Hydro/experiments/**/_*/
 
 # Local forecast acceptance binaries and generated dispatch configurations.
 /build-hf-*/
+
+# Standalone builds and local scientific artifacts
+/build*/
+/data/
+/results/
+*.pt
+*.pth
+*.pro.user*
+__pycache__/
