@@ -6,15 +6,16 @@
 [![License](https://img.shields.io/badge/License-AGPL--3.0-blue)](LICENSE.md)
 [![Status](https://img.shields.io/badge/Status-research%20software-orange)](#scientific-review-boundaries)
 
-Compare data-driven and physics-guided rainfall–runoff models with a C++/Qt
-application, LibTorch training, and traceable experiment outputs.
+Compare feedforward and LSTM networks, a conceptual physical baseline, and
+physics-informed residual models for rainfall–runoff prediction, one-hour-ahead
+forecasting and daily simulation.
 
 [Build and run](#build-and-run) · [Model semantics](HydroPINN/APPROACHES.md) · [Data contract](HydroPINN/DATASET_CONTRACT.md) · [Application guide](HydroPINN/README.md)
 
 ## About
 
 HydroPINN brings neural networks, conceptual hydrologic baselines and
-physics-guided methods into one desktop and batch workflow. It supports
+physics-informed methods into one desktop and batch workflow. It supports
 chronological experiments, saved-model inference and model comparisons with
 explicit data support, scaling and provenance.
 
@@ -30,7 +31,7 @@ history and attribution. This repository is the home for future HydroPINN work.
 ## Current capability
 
 - Configure feed-forward and recurrent neural models alongside physical and
-  physics-guided alternatives.
+  physics-informed alternatives.
 - Work with synthetic hydrologic profiles, tabular data and versioned
   GIStoOHQ packages.
 - Prepare lagged inputs, contiguous sequences and training-fitted scalers.
@@ -41,9 +42,34 @@ history and attribution. This repository is the home for future HydroPINN work.
 - Use separate hourly forecasting and daily simulation workflows with their
   own input, reference and checkpoint contracts.
 
-The model definitions differ between workflows. See
-[Model semantics](HydroPINN/APPROACHES.md) and the
-[application guide](HydroPINN/README.md) before interpreting a method label.
+### Methods and paper terminology
+
+The paper, *A Comparative Physics-Informed Deep Learning Framework for
+Rainfall–Runoff Prediction Using Feedforward and Long Short-Term Memory Neural
+Networks*, uses these five method names:
+
+| Method | Role |
+|---|---|
+| FFN | Plain feedforward neural network |
+| LSTM | Plain long short-term memory neural network |
+| Physical baseline | Conceptual two-reservoir rainfall–runoff model |
+| FFN-PINN | Physics-informed residual model using a feedforward network |
+| LSTM-PINN | Physics-informed residual model using an LSTM network |
+
+Here **physics-informed residual networks** use physical knowledge through a
+fixed conceptual model and a learned correction. The evaluated models do not
+impose differential-equation residual penalties during training and do not
+guarantee water-budget closure. Earlier software variants with physics-penalty
+objectives are separate from these evaluated models.
+
+Saved artifacts may use `FFN+PINN` and `LSTM+PINN` for FFN-PINN and LSTM-PINN;
+the standalone `PINN` label in those study artifacts denotes the physical
+baseline. Forecast references and physical-context inputs differ between the
+FFN-PINN and LSTM-PINN workflows, so the label alone is not a complete recipe.
+See [Model semantics](HydroPINN/APPROACHES.md) and the
+[application guide](HydroPINN/README.md) for implementation details. Neither
+hourly forecasting nor daily simulation scores should be transferred to another
+task without its exact data and evaluation contract.
 
 ## Requirements
 

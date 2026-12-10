@@ -1,5 +1,21 @@
 # HydroPINN
 
+## Paper terminology and scope
+
+The paper calls the evaluated methods **FFN**, **LSTM**, **physical baseline**,
+**FFN-PINN** and **LSTM-PINN**. Its PINN variants are **physics-informed residual
+networks**, not differential-equation-penalty PINNs. Saved `FFN+PINN` and
+`LSTM+PINN` study labels map to FFN-PINN and LSTM-PINN; the standalone `PINN`
+label in those study artifacts is the physical baseline.
+
+This guide also documents earlier software modes that train with explicit physics
+penalties. Those capabilities are distinct from the residual mechanisms evaluated
+in the paper. Their loss equations must not be used to explain the paper’s hourly
+forecasting or daily simulation results. See the
+[paper-method summary](../README.md#methods-and-paper-terminology) for the
+comparison and task-specific caveats.
+
+
 HydroPINN is the hydrology-focused Qt + LibTorch application in this repository.
 It is intended to move the project forward from generic neural-network training
 toward repeatable rainfall-runoff and water-balance experiments that compare

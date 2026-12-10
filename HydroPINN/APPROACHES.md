@@ -1,5 +1,21 @@
 # HydroPINN Approaches
 
+## Paper terminology and scope
+
+The paper calls the evaluated methods **FFN**, **LSTM**, **physical baseline**,
+**FFN-PINN** and **LSTM-PINN**. Its PINN variants are **physics-informed residual
+networks**, not differential-equation-penalty PINNs. Saved `FFN+PINN` and
+`LSTM+PINN` study labels map to FFN-PINN and LSTM-PINN; the standalone `PINN`
+label in those study artifacts is the physical baseline.
+
+This guide also documents earlier software modes that train with explicit physics
+penalties. Those capabilities are distinct from the residual mechanisms evaluated
+in the paper. Their loss equations must not be used to explain the paper’s hourly
+forecasting or daily simulation results. See the
+[paper-method summary](../README.md#methods-and-paper-terminology) for the
+comparison and task-specific caveats.
+
+
 HydroPINN exposes five local approaches for comparing data-driven and physics-informed hydrology workflows from the same UI. This document summarizes the model intent, inputs, losses, governing equations, diagnostics, and recommended comparison workflow.
 
 ## Notation
