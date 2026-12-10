@@ -3,7 +3,7 @@
 Source: https://github.com/ArashMassoudieh/PyTorchCPP
 Source HEAD: `3418e56b5228fd4f3d92cf78af1edfb38ab9d625`.
 
-This repository was created in a separate local clone using git-filter-repo with an explicit tracked-path allowlist. Hydro/, Utilities/, the HydroPINN and HydroBatch project files, license and required root shared headers/sources retain their relevant history and author attribution. Commit identifiers change because unrelated paths were removed; the source repository and its working tree are untouched. See `split-paths.txt` for the exact allowlist and `source-files.json` for extraction-time file hashes.
+This repository was created in a separate local clone using git-filter-repo with an explicit tracked-path allowlist. Hydro/, Utilities/, the HydroPINN and HydroBatch project files, license and required root shared headers/sources retain their relevant history and author attribution. Commit identifiers change because unrelated paths were removed; `upstream-commit-map.txt` maps the original revisions to the extracted revisions (all-zero destinations mean a commit was omitted); the source repository and its working tree are untouched. See `split-paths.txt` for the exact allowlist and `source-files.json` for extraction-time file hashes.
 
 Raw CSV data, external research results/checkpoints, build outputs, Qt user settings and LibTorch are not part of the extraction. No research fits or calibrations were run. Historical experiment scripts/configuration remain available; author-specific paths in those scripts are historical provenance, not standalone data dependencies of the application.
 
