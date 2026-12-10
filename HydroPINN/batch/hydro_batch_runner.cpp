@@ -455,6 +455,10 @@ fs::path archiveExistingExperiment(const fs::path& output_root, const std::strin
 } // namespace
 
 int main(int argc, char** argv) {
+    if (argc == 2 && (std::string(argv[1]) == "--help" || std::string(argv[1]) == "-h")) {
+        std::cout << "Usage: HydroBatch <batch_config> <output_root>\n";
+        return 0;
+    }
     try {
         if (argc != 3) {
             std::cerr << "Usage: HydroBatch <batch-file> <output-directory>\n"

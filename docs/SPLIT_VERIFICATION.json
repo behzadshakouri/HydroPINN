@@ -21,14 +21,31 @@
   "fresh_public_clone_qmake": "PASS",
   "full_gui_build": "PASS",
   "offscreen_startup": "Alive for5seconds; deliberately terminated; no interactive workflow certification",
-  "gui_binary_sha256": "98877f0faf12f148a95e78797e253bf512f60724944aac6278ba348f943eb00b",
-  "build_source_revision": "7dbe4259d2d843bf8727666b2b473e025c703360",
+  "gui_binary_sha256": "80c60c85e6024d32fbb1c074f068d2f951c79142546eca149d1b4701ec3800e2",
+  "build_source_revision": "9b9796f (renamed GUI sources; subsequent documentation changes do not alter GUI source)",
   "folder_rename": {
     "old": "Hydro/",
     "new": "HydroPINN/",
     "scientific_core": "PASS",
     "gui_qmake": "PASS",
     "batch_qmake": "PASS",
-    "full_rebuild_after_rename": "Not repeated; earlier full standalone build is recorded above"
-  }
+    "full_rebuild_after_rename": "PASS"
+  },
+  "renamed_batch_full_build": "PASS",
+  "batch_help": "PASS",
+  "prediction_mode_offscreen_test": "PASS with current GUI objects; no fit triggered",
+  "isolated_gui_startup": "PASS5seconds with fresh configuration directory",
+  "focused_contract_tests": [
+    "scientific_core",
+    "hydro_units",
+    "forecast_alignment",
+    "precip_accumulation",
+    "dataset_contract",
+    "gistohq_hourly_harmonizer",
+    "gistohq_model_rows",
+    "gistohq_temporal_csv"
+  ],
+  "batch_binary_sha256": "4b3697e0ab5b34d163c8294c8086c971a3606d073adf39d8fb193512e3a6f947",
+  "batch_source_sha256": "8e6ad0d174be81cd7723a8eedae173e8e3f1cac5f3bda0c75f90e4839f14bf7e",
+  "batch_help_guard": "Added and rebuilt during post-migration verification"
 }
