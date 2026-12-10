@@ -14,3 +14,7 @@ Destination approved by the user: public `behzadshakouri/HydroPINN`. The Utiliti
 ## Standalone naming
 
 After extraction, the application source directory was renamed from `Hydro/` to `HydroPINN/` at the user’s request. Active project, source and test references use the new name. The extraction allowlist, file-hash snapshot and upstream revision map intentionally retain the original paths/revisions as historical evidence.
+
+## Source checkout retirement
+
+The HydroPINN application/build targets were retired from the local PyTorchCPP checkout after migration. Shared generic wrappers and Utilities remain there; the physics-batch boundary helper remains there as a root shared header. Historical research CSVs and ignored local artifacts were preserved. Two hydrology verification qmake projects were also transferred here with updated source paths. The large upstream cleanup is a separate local commit, not a direct push to the shared PyTorchCPP mainline.
