@@ -22,5 +22,13 @@
   "full_gui_build": "PASS",
   "offscreen_startup": "Alive for5seconds; deliberately terminated; no interactive workflow certification",
   "gui_binary_sha256": "98877f0faf12f148a95e78797e253bf512f60724944aac6278ba348f943eb00b",
-  "build_source_revision": "7dbe4259d2d843bf8727666b2b473e025c703360"
+  "build_source_revision": "7dbe4259d2d843bf8727666b2b473e025c703360",
+  "folder_rename": {
+    "old": "Hydro/",
+    "new": "HydroPINN/",
+    "scientific_core": "PASS",
+    "gui_qmake": "PASS",
+    "batch_qmake": "PASS",
+    "full_rebuild_after_rename": "Not repeated; earlier full standalone build is recorded above"
+  }
 }

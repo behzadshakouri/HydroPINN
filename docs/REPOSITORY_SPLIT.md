@@ -10,3 +10,7 @@ Raw CSV data, external research results/checkpoints, build outputs, Qt user sett
 The split is initially additive: PyTorchCPP retains its copy until a separately coordinated retirement. GIStoOHQ remains separate and exchanges versioned data packages. Do not continue editing both application copies independently; future HydroPINN development should use this repository once the remote handoff is complete.
 
 Destination approved by the user: public `behzadshakouri/HydroPINN`. The Utilities gitlink is restored at upstream commit `a1cd112419f7da5ea28401d6bfc113488f463a27` with its original remote and license. No new license or scientific-result claim is introduced by extraction.
+
+## Standalone naming
+
+After extraction, the application source directory was renamed from `Hydro/` to `HydroPINN/` at the user’s request. Active project, source and test references use the new name. The extraction allowlist, file-hash snapshot and upstream revision map intentionally retain the original paths/revisions as historical evidence.

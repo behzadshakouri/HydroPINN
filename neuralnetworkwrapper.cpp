@@ -1,4 +1,4 @@
-#include "Hydro/models/physics_batch.h"
+#include "HydroPINN/models/physics_batch.h"
 // NeuralNetworkWrapper.cpp
 #include "neuralnetworkwrapper.h"
 #include <stdexcept>
@@ -1570,7 +1570,7 @@ torch::Tensor NeuralNetworkWrapper::forward_internal(torch::Tensor input) {
         // existed and was found, by direct comparison, to make this function
         // diverge from forward(DataType) -- whose equivalent block is
         // commented out -- and from forward(DataType) is what
-        // Hydro/models/ffn_wrapper.cpp and ffn_pinn_wrapper.cpp actually call
+        // HydroPINN/models/ffn_wrapper.cpp and ffn_pinn_wrapper.cpp actually call
         // (model.forward(DataType::Test)) to compute every predValidation/
         // predTest/predFull this program has ever exported or reported for
         // the ffn/ffn_pinn approaches. initializeNetwork(output_size, activation)
@@ -1578,7 +1578,7 @@ torch::Tensor NeuralNetworkWrapper::forward_internal(torch::Tensor input) {
         // nonempty activation this function was applying it one extra time
         // relative to the function whose output is what actually gets
         // exported -- confirmed by a synthetic before/after comparison
-        // (Hydro/experiments/gistohq_sligo/test_inference_runner_explicit_rejection.cpp's
+        // (HydroPINN/experiments/gistohq_sligo/test_inference_runner_explicit_rejection.cpp's
         // sibling investigation; see improvement_loop_20261023/50's follow-on).
     }
 
