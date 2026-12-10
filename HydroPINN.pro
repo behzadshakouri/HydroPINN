@@ -63,7 +63,7 @@ message("Using LIBTORCH_PATH=$$LIBTORCH_PATH")
 INCLUDEPATH += \
     $$LIBTORCH_PATH/include/torch/csrc/api/include \
     $$LIBTORCH_PATH/include \
-    . Utilities Hydro HydroPINN/dataset HydroPINN/models HydroPINN/physics
+    . Utilities HydroPINN HydroPINN/dataset HydroPINN/models HydroPINN/physics
 
 LIBS += -L$$LIBTORCH_PATH/lib -ltorch -ltorch_cpu -lc10
 LIBS += -lgomp -lpthread -larmadillo -lcrypto
