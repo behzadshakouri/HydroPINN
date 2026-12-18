@@ -1,0 +1,135 @@
+\section{Application to Sligo Creek}\label{sec:sligo}
+\subsection{Data and objective}
+Hourly data for USGS 01650800 (Sligo Creek near Takoma Park, MD; 16.74\,km$^2$, 14 sub-catchments of the
+Sligo Creek OpenHydroQual model): AORC precipitation (area-weighted basin mean), gridMET reference ET
+(daily, spread evenly over 24 hours) and USGS discharge (hourly mean of instantaneous values, converted to
+runoff depth). The split is the one of the HydroPINN one-hour benchmark: spin-up October 2012 to December
+2014 (not scored), calibration (training) 2015--2016, validation 2017, test 2018. Hours without discharge
+are left out of the loss and the scores. The model runs in pure simulation: it never sees observed
+discharge, only rain and PET.
+
+The fit is on $\log Q$: the data term of the loss \eqref{eq:loss} is $1-\mathrm{NSE}$ of $z=\log(Q+\epsilon)$
+with $\epsilon=0.01\,\overline{Q}_{\mathrm{obs}}$, which weights low flows and recessions as much as peaks;
+the volume term stays on $Q$. Its gradient only changes $\partial\ell_n/\partial Q_n$ by the factor
+$1/(Q_n+\epsilon)$, so the adjoint is unchanged (checked against finite differences to $10^{-7}$). Growth
+steps are accepted on validation log-NSE. Training is full-record, full-batch L-BFGS-B (at most 1500
+iterations, 6 random starts per model plus the warm start). Implicit scheme, $\Delta t = 1$\,h, 1 substep(s),
+$s_{\mathrm{ref}}=50$\,mm, $q_{\mathrm{ref}}=0.5$\,mm\,h$^{-1}$, threshold $\delta=0.005$.
+\subsection{Growth}
+\begin{table}[h]\centering\small
+\begin{tabular}{llccccc}\toprule
+ & & \multicolumn{3}{c}{log-NSE} & & \\\cmidrule(lr){3-5}
+step & model / candidate & train & val & test & test NSE & decision\\\midrule
+0 & M1: one storage & 0.394 & 0.193 & 0.430 & 0.229 & start\\
+1 & add fast store R1 taking a share of rain & 0.801 & 0.692 & 0.745 & 0.300 & \textbf{accept}\\
+1 & add R1 fed by R0 & 0.636 & 0.636 & 0.709 & 0.213 & \\
+1 & add deep loss from R0 & 0.650 & 0.588 & 0.559 & 0.737 & \\
+\midrule
+2 & add deep loss from R1 & 0.824 & 0.741 & 0.869 & 0.623 & \textbf{accept}\\
+2 & add R2 fed by R0 & 0.805 & 0.664 & 0.747 & 0.299 & \\
+2 & add deep loss from R0 & 0.809 & 0.627 & 0.737 & 0.362 & \\
+2 & add fast store R2 taking a share of rain & 0.807 & 0.624 & 0.732 & 0.291 & \\
+2 & add R2 fed by R1 & 0.815 & 0.555 & 0.734 & 0.388 & \\
+\midrule
+3 & add R2 fed by R1 & 0.826 & 0.744 & 0.874 & 0.625 & best, rejected (stop)\\
+3 & add fast store R2 taking a share of rain & 0.825 & 0.743 & 0.871 & 0.621 & \\
+3 & add R2 fed by R0 & 0.833 & 0.713 & 0.881 & 0.619 & \\
+3 & add deep loss from R0 & 0.825 & 0.705 & 0.851 & 0.611 & \\
+\bottomrule\end{tabular}\caption{Growth path on Sligo Creek, fitted and selected on log-NSE (hourly).}\label{tab:sligo-growth}\end{table}
+The selected structure is \emph{2 reservoir(s): ET(R0), R0$\to$outlet, R1$\to$outlet, R1$\to$deep loss; rain split to R0/R1} (49 parameters). Rain shares: $S_0$ 48\%, $S_1$ 52\%. Mean annual fluxes over 2015--2018
+(mm\,yr$^{-1}$): ET(R0) 385, R0$\to$outlet 194, R1$\to$outlet 231, R1$\to$deep loss 408. All fits use the implicit scheme with $\Delta t=1$\,h, and no storage goes negative. The explicit scheme, kept only as a reference, does go negative when the $Q$-fit structure is refitted with it (27{,}236 storage-steps, minimum $-0.38$\,mm).
+\begin{figure}[h]\centering\includegraphics[width=\linewidth]{figures/sligo_hydrograph.pdf}
+\caption{Sligo Creek, test year 2018. Top: daily means of the hourly simulation. Bottom: the largest event,
+hourly, on a log scale. Teal: the model fitted on $\log Q$ (selected); red: the model fitted on $Q$ (Section~\ref{sec:sligo-obj}).}
+\label{fig:sligo-hydro}\end{figure}
+\subsection{Calibration, validation and test}
+Table~\ref{tab:sligo-periods} and Figure~\ref{fig:sligo-periods} compare modelled and measured discharge in the
+three periods. The validation year was used to choose the structure. The test year was not used for fitting or for selecting the structure, but it has been looked at more than once while the method was developed (for example when the objective was changed to $\log Q$), so it is not a strictly untouched hold-out.
+\begin{table}[h]\centering\small
+\begin{tabular}{lccccc}\toprule
+period & log-NSE & NSE & KGE & RMSE (mm\,h$^{-1}$) & PBIAS (\%)\\\midrule
+Calibration 2015--2016 & 0.824 & 0.495 & 0.452 & 0.1194 & -14.7\\
+Validation 2017 & 0.741 & 0.546 & 0.355 & 0.1742 & -24.4\\
+Test 2018 & 0.869 & 0.623 & 0.535 & 0.2233 & -12.7\\
+\bottomrule\end{tabular}\caption{Selected Sligo Creek model (fitted on $\log Q$), hourly scores by period.}\label{tab:sligo-periods}\end{table}
+\begin{figure}[h]\centering\includegraphics[width=\linewidth]{figures/sligo_periods.pdf}
+\caption{Modelled and measured discharge for calibration (2015--2016), validation (2017) and test (2018).
+Left: daily means of the hourly series (log scale). Right: hourly flow-duration curves, measured (solid) and modelled (dashed).}
+\label{fig:sligo-periods}\end{figure}
+\begin{figure}[h]\centering\includegraphics[width=\linewidth]{figures/sligo_fluxes.pdf}
+\caption{Learned storage--flux laws for Sligo Creek; shading marks the storage range visited.}
+\label{fig:sligo-flux}\end{figure}
+\begin{figure}[h]\centering\includegraphics[width=\linewidth]{figures/sligo_storages.pdf}
+\caption{Simulated storages, 2015--2018.}\label{fig:sligo-storage}\end{figure}
+\subsection{Fitting on $\log Q$ versus $Q$}\label{sec:sligo-obj}
+The same growth procedure fitted and selected on NSE of $Q$ chose \emph{2 reservoir(s): ET(R0), R0$\to$outlet, R1$\to$outlet, R0$\to$deep loss, R1$\to$deep loss; rain split to R0/R1} (61 parameters). Table~\ref{tab:sligo-obj}
+scores both models on both criteria. Each wins on the criterion it was fitted to: the $\log Q$ fit
+tracks low flows and recessions (test log-NSE 0.869 against 0.610) and gives a more credible water balance
+(ET 385\,mm\,yr$^{-1}$), while the $Q$ fit matches peaks better (test NSE 0.761 against 0.623) and has a
+smaller volume error. The $Q$ fit put almost all non-runoff water into a deep loss and very little into ET;
+under the $\log Q$ fit ET is of the expected order. Neither objective identifies the ET/deep-loss split on its
+own; an ET constraint is still the right next step.
+\begin{table}[h]\centering\small
+\begin{tabular}{lcccccc}\toprule
+ & \multicolumn{3}{c}{log-NSE} & \multicolumn{3}{c}{NSE}\\\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+fitted on & cal. & val. & test & cal. & val. & test\\\midrule
+$\log Q$ (selected) & 0.824 & 0.741 & 0.869 & 0.495 & 0.546 & 0.623\\
+$Q$ & 0.548 & 0.282 & 0.610 & 0.695 & 0.751 & 0.761\\
+\bottomrule\end{tabular}\caption{Sligo Creek, hourly: the two objectives scored on both criteria.}\label{tab:sligo-obj}\end{table}
+\subsection{Model size and cost}
+The selected model has 49 trainable parameters: 4 flux networks with 12 parameters each (4 hidden
+units) and 1 rain-share logit(s). The HydroPINN networks of the 2018 benchmark have 705 (FFN) and 6,945
+(LSTM) parameters, about 14 and 142 times more. One simulation of the 54,800 hourly steps with its adjoint
+gradient takes about 0.25\,s on one core; one fit takes a few minutes; the whole growth search (3 steps,
+12 candidate structures, 6 starts each, plus the scheme comparison) took 79 minutes on 32 cores.
+\subsection{Does more complexity help?}
+The growth rule stops when no \emph{tried} expansion improves validation skill by $\delta$. At the last step
+(Table~\ref{tab:sligo-growth}) the best candidate gained +0.0036 in validation log-NSE, and the candidate that
+lowered the training loss most (\emph{add R2 fed by R0}, training loss 0.1702 against 0.1794) did worse on validation:
+added flexibility was being spent on the calibration years. Because the candidates are warm-started from
+the parent, Table~\ref{tab:sligo-cx} adds two stronger checks: the last-step structures fitted from 8 cold
+random starts each, and the selected structure with wider flux networks ($H=8$ and $16$).
+\begin{table}[h]\centering\small
+\begin{tabular}{lccccc}\toprule
+ & & \multicolumn{3}{c}{log-NSE} & \\\cmidrule(lr){3-5}
+model & parameters & cal. & val. & test & test NSE\\\midrule
+selected (reference) & 49 & 0.824 & 0.741 & 0.869 & 0.623\\
+cold: add R2 fed by R0 & 73 & 0.831 & 0.713 & 0.872 & 0.412\\
+cold: add R2 fed by R1 & 73 & 0.828 & 0.727 & 0.888 & 0.662\\
+cold: add fast store R2 taking a share of rain & 62 & 0.816 & 0.721 & 0.821 & 0.689\\
+cold: add deep loss from R0 & 61 & 0.820 & 0.741 & 0.888 & 0.642\\
+selected structure, H=8 & 97 & 0.829 & 0.743 & 0.884 & 0.617\\
+selected structure, H=16 & 193 & 0.828 & 0.740 & 0.892 & 0.593\\
+\bottomrule\end{tabular}\caption{Extra complexity on Sligo Creek (fitted on $\log Q$): cold-started
+larger structures and wider flux networks.}\label{tab:sligo-cx}\end{table}
+None of the larger models improves validation log-NSE by the threshold $\delta=0.005$. Cold starts on the
+three-store structures and the extra deep loss give validation log-NSE between 0.713 and 0.741, against 0.741
+for the selected model. Wider flux networks ($H=8$, 97 parameters; $H=16$, 193 parameters) give 0.743 and
+0.740. Calibration log-NSE rises slightly with size (from 0.824 to about 0.83), while validation does not.
+That is the signature of extra flexibility fitting the calibration years rather than the process. Test
+scores move by a similar amount in both directions. Within the moves tried here, the selected 49-parameter
+model is as good as anything larger. This does not rule out a better structure built from a different
+kind of move, for example fluxes that depend on rain intensity or a separate impervious-area store with
+its own routing.
+\subsection{Comparison with the HydroPINN models}
+Table~\ref{tab:sligo-cmp} lists the recorded 2018 test scores of the HydroPINN matched one-hour causal
+forecast study (\texttt{experiments/gistohq\_sligo/ALL\_METHOD\_FORECAST\_RESULTS\_2018.md}; same calibration,
+validation and test years). The comparison is \emph{not} like for like, in two ways that both favour the
+HydroPINN models: they forecast one hour ahead and their inputs include the observed discharge up to the
+forecast origin, while the reservoir network is a pure simulation; and their rain input (the GIStoOHQ
+package) differs from the AORC basin mean used here. Only NSE, KGE and PBIAS of $Q$ are recorded there.
+\begin{table}[h]\centering\small
+\resizebox{\linewidth}{!}{\begin{tabular}{lcrrrrc}\toprule
+model & parameters & val NSE & test NSE & test KGE & test PBIAS (\%) & observed $Q$ as input\\\midrule
+FFN direct-log-Q & 705 & 0.332 & 0.416 & 0.275 & -26.3 & yes\\
+FFN persistence log-residual & 705 & 0.615 & 0.572 & 0.518 & -16.0 & yes\\
+LSTM direct-log-Q & 6,945 & 0.343 & 0.469 & 0.336 & -24.8 & yes\\
+LSTM persistence log-residual & 6,945 & 0.534 & 0.513 & 0.411 & -20.2 & yes\\
+FFN physical log-residual (``FFN-PINN'') & 705 & -0.008 & 0.053 & 0.468 & -15.8 & yes\\
+LSTM physical log-residual (``LSTM-PINN'') & 6,945 & 0.131 & 0.289 & 0.370 & -20.3 & yes\\
+Fixed two-reservoir model (``PINN'') & -- & -4.321 & -4.058 & -1.253 & +176.2 & no\\
+One-hour persistence & 0 & 0.550 & 0.535 & 0.768 & -0.0 & yes\\
+\midrule Reservoir network, fitted on $\log Q$ (selected) & 49 & 0.546 & 0.623 & 0.535 & -12.7 & no\\
+Reservoir network, fitted on $Q$ & 61 & 0.751 & 0.761 & 0.762 & -8.8 & no\\
+\bottomrule\end{tabular}}
+\caption{Sligo Creek, hourly, test year 2018. HydroPINN rows are three-seed means as recorded.}\label{tab:sligo-cmp}\end{table}

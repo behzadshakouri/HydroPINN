@@ -1,0 +1,85 @@
+\subsection{Blending the normal and log-normal error models}\label{sec:sligo-hybrid}
+The two objectives above embody two error models. Squared errors in $Q$ (normal errors) are dominated
+by the largest flows and reproduce peaks best, which matters for flood and design applications. Squared
+errors in $\log Q$ (log-normal, i.e.\ multiplicative, errors) weight every flow level by its relative
+error and reproduce baseflow and recessions best, which matters for low-flow, water-supply and
+water-quality applications. The hybrid objective lets the user choose between them,
+$\mathcal L=(1-w)(1-\mathrm{NSE}_Q)+w\,(1-\mathrm{NSE}_{\log Q})+$ the volume term (Appendix~\ref{app:loss},
+where $w$ is written $\rho$), and the growth step is accepted on the same blend of validation scores. The
+gradient changes only through $\ell_n$, so the adjoint machinery is untouched. Table~\ref{tab:hybrid} and
+Figure~\ref{fig:hybrid} compare $w=0$ (pure $Q$), $0.3$, $0.7$ and $1$ (pure $\log Q$) on Sligo Creek; each is
+a complete growth run with the same settings.
+\begin{table}[h]\centering\small
+\resizebox{\linewidth}{!}{\begin{tabular}{cclcccccccc}\toprule
+ & & & \multicolumn{2}{c}{validation 2017} & \multicolumn{6}{c}{test 2018}\\\cmidrule(lr){4-5}\cmidrule(lr){6-11}
+$w$ & params & selected structure & NSE & log-NSE & NSE & log-NSE & KGE & PBIAS & peak ratio & FLV (\%)\\\midrule
+0 & 61 & 2 stores, 5 fluxes & 0.75 & 0.28 & 0.76 & 0.61 & 0.76 & -9 & 0.55 & -35\\
+0.3 & 97 & 4 stores, 8 fluxes & 0.75 & 0.57 & 0.78 & 0.81 & 0.78 & +1 & 0.56 & -5\\
+0.7 & 73 & 3 stores, 6 fluxes & 0.68 & 0.70 & 0.73 & 0.78 & 0.58 & -24 & 0.53 & -17\\
+1 & 49 & 2 stores, 4 fluxes & 0.55 & 0.74 & 0.62 & 0.87 & 0.53 & -13 & 0.39 & -5\\
+\bottomrule\end{tabular}}
+\caption{Sligo Creek fitted with weight $w$ on the log-$Q$ term. Peak ratio: median of simulated/observed
+peak over the ten largest separated 2018 events. FLV: bias of the lowest 30\% of hourly flows on the
+flow-duration curve (negative = too low).}\label{tab:hybrid}\end{table}
+\begin{figure}[h]\centering\includegraphics[width=\linewidth]{figures/sligo_hybrid.pdf}
+\caption{Sligo Creek, test year 2018, for the four weights (colour: $w$ from 0, dark, to 1, light). Top: daily
+means. Bottom left: the largest event, hourly. Bottom right: hourly flow-duration curves.}\label{fig:hybrid}\end{figure}
+\paragraph{Choosing $w$ on validation.} To choose $w$ without the test year, each growth run is scored
+on 2017 with a fixed criterion that does not depend on $w$, the mean of NSE and log-NSE:
+\begin{center}\small\begin{tabular}{lcccc}\toprule
+$w$ & 0 & 0.3 & 0.7 & 1\\\midrule
+validation score & 0.52 & 0.66 & 0.69 & 0.64\\
+test score (same criterion) & 0.69 & 0.79 & 0.75 & 0.75\\
+\bottomrule\end{tabular}\end{center}
+\paragraph{Structure versus weight.} In the growth runs the weight and the structure change together.
+Table~\ref{tab:sw} separates them: each of the four selected structures is refitted at each weight from
+8 cold random starts. Entries are test NSE / test log-NSE of the start with the lowest training loss, and
+in brackets the range of test NSE over the starts.
+\begin{table}[h]\centering\small
+\resizebox{\linewidth}{!}{\begin{tabular}{lcccc}\toprule
+structure & $w=0$ & $w=0.3$ & $w=0.7$ & $w=1$\\\midrule
+2 stores (from $w=0$) & 0.78 / 0.56 \,[0.66--0.78] & 0.72 / 0.79 \,[0.63--0.76] & 0.70 / 0.83 \,[0.62--0.73] & 0.64 / 0.89 \,[0.36--0.70]\\
+2 stores (from $w=1$) & 0.75 / 0.65 \,[0.63--0.78] & 0.78 / 0.63 \,[0.70--0.78] & 0.71 / 0.84 \,[0.51--0.71] & 0.63 / 0.89 \,[0.40--0.70]\\
+3 stores (from $w=0.7$) & 0.73 / 0.76 \,[0.71--0.75] & 0.72 / 0.77 \,[0.71--0.73] & 0.73 / 0.78 \,[0.70--0.73] & 0.44 / 0.73 \,[0.44--0.75]\\
+4 stores (from $w=0.3$) & 0.78 / 0.72 \,[0.72--0.78] & 0.74 / 0.82 \,[0.72--0.76] & 0.70 / 0.87 \,[0.63--0.74] & 0.64 / 0.89 \,[0.23--0.71]\\
+\bottomrule\end{tabular}}
+\caption{Sligo Creek, test 2018: each selected structure refitted at each weight. Test NSE / log-NSE of the
+best-training start; brackets: range of test NSE over the starts.}\label{tab:sw}\end{table}
+\paragraph{What the blend does, at a fixed structure.} Table~\ref{tab:sw} answers the question the growth runs
+cannot: the weight and the structure are separable. Taking the median over the 8 starts, going from $w=0$ to
+$w=1$ lowers test NSE and raises test log-NSE in all four structures (rows in table order: NSE 0.74 to 0.59,
+0.73 to 0.49, 0.74 to 0.71, 0.75 to 0.60; log-NSE 0.01 to 0.66, 0.32 to 0.83, 0.76 to 0.78, 0.56 to 0.84). The
+intermediate weights are not monotone, because of the spread between starts: for the two-store structure
+from $w=1$ the best-training start at $w=0.3$ has a higher NSE (0.78 against 0.75) and a slightly lower
+log-NSE (0.63 against 0.65) than at $w=0$, and the three-store structure barely moves for $w\le0.7$. The
+four-store structure is the cleanest case: for $w=0$, $0.3$, $0.7$, $1$ its best-training starts give test NSE
+0.78, 0.74, 0.70, 0.64 and log-NSE 0.72, 0.82, 0.87, 0.89. At a fixed weight the structures differ less than the
+weights do: at $w=0$ all four reach test NSE 0.73--0.78. In particular, the four-store structure already
+gives NSE 0.78 at $w=0$, so the high NSE of the $w=0.3$ growth run in Table~\ref{tab:hybrid} comes from its
+structure and its warm-started fit, not from the weight. What a small weight buys is low-flow skill: from
+$w=0$ to $w=0.3$ the median test log-NSE rises in all four structures (by 0.67, 0.40, 0.01 and 0.18, in table
+order) while the median NSE changes by $-0.02$ to $+0.02$.
+
+\paragraph{Run-to-run spread.} Each row of Table~\ref{tab:hybrid} is a single growth run. The bracketed
+ranges in Table~\ref{tab:sw} show how much a fit of a given structure and weight moves between random
+starts: over the sixteen cells the range of test NSE has median width 0.11, from 0.01 to 0.21 for $w\le0.7$
+and 0.30 to 0.48 at $w=1$, where some starts settle on fits with NSE as low as 0.23. The selected structure
+itself is not stable either. A rerun of the $w=1$ growth command by a reviewer, with the same settings
+(archived in \texttt{results/sligo\_logq\_rerun}), selected three stores (73 parameters; test NSE 0.65,
+log-NSE 0.87) instead of two (49 parameters), and its wiring differs from that of the three-store network of the
+$w=0.7$ run, although both have three stores and six fluxes. Differences of a few hundredths between rows of
+Table~\ref{tab:hybrid} are within this spread.
+
+\paragraph{Choosing $w$.} $w$ expresses what the application needs, so the first answer is to set it from
+the application: small for flood peaks, large for baseflow, low-flow statistics or water quality. If it is
+instead chosen from data, it has to be chosen on validation with a fixed criterion. With the mean of NSE and
+log-NSE on 2017, the table above picks $w=0.7$, which is not the best of the four on the test year by the
+same criterion ($w=0.3$ is). We report this as it is: on one basin and one validation year the choice of $w$
+is not well determined by the data, and the earlier suggestion of $w\approx0.3$ should be read as an
+illustration of the trade-off, not as a validated default.
+
+\paragraph{Peaks.} No weight and no structure reproduces the largest hourly peaks: the median
+simulated/observed peak ratio over the ten largest 2018 events is 0.39--0.56. All fluxes respond to storage
+only, and an intense convective burst on an urban basin produces a peak faster than any storage can fill
+and drain at an hourly step. A rain-intensity-dependent overflow path (the move suggested for Cattail
+Creek in Section~\ref{sec:basins}) is the natural next growth move to test.
