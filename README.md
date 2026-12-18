@@ -144,6 +144,7 @@ or instructions to repeat closed studies.
 | Hourly harmonization and handoff | [Hourly handoff](HydroPINN/GISTOOHQ_HOURLY_HANDOFF.md) |
 | Extraction history and source revision map | [Repository split](docs/REPOSITORY_SPLIT.md) |
 | Standalone build and clone checks | [Verification record](docs/SPLIT_VERIFICATION.json) |
+| Related reservoir-network model | [HERON](https://github.com/ArashMassoudieh/HERON) (separate repository); an earlier version is in [`proposals/reservoir-net-pinn/`](proposals/reservoir-net-pinn/) |
 
 ## Testing
 
