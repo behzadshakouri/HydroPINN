@@ -1,5 +1,7 @@
 # ReservoirNetPINN
 
+> **Development has moved to [HERON](https://github.com/ArashMassoudieh/HERON)** (Hydrologic Evolving Reservoir Operator Network), a separate repository that keeps this folder's commit history. HERON is the maintained version and now also allows two-way exchange between storages. This folder is the earlier acyclic version and is kept for reference.
+
 A mass-conserving reservoir-network rainfall–runoff model whose storage→flux laws are small monotone neural networks, fitted end to end to outlet discharge with hand-derived (analytic) gradients, and grown one storage or connection at a time until validation skill stops improving.
 
 ## Contents
