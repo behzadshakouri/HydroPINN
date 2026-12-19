@@ -3,15 +3,17 @@
 ## Paper terminology and scope
 
 The paper calls the evaluated methods **FFN**, **LSTM**, **physical baseline**,
-**FFN-PINN** and **LSTM-PINN**. Its PINN variants are **physics-informed residual
-networks**, not differential-equation-penalty PINNs. Saved `FFN+PINN` and
-`LSTM+PINN` study labels map to FFN-PINN and LSTM-PINN; the standalone `PINN`
-label in those study artifacts is the physical baseline.
+**FFN-ResCorr** and **LSTM-ResCorr**. These are **residual-correction networks**
+trained on data-fit losses only, not PINNs. Saved study artifacts label them
+`FFN+PINN` and `LSTM+PINN` (historical labels kept for artifact and loader
+compatibility), and the standalone `PINN` label in those artifacts is the physical
+baseline.
 
-This guide also documents earlier software modes that train with explicit physics
-penalties. Those capabilities are distinct from the residual mechanisms evaluated
-in the paper. Their loss equations must not be used to explain the paper’s hourly
-forecasting or daily simulation results. See the
+This guide also documents software modes that train with an explicit physics
+residual in the loss. These are labelled FFN+PINN and LSTM+PINN in the GUI and sweep
+tools and are genuine PINN modes. They were not evaluated in the paper, and their
+loss equations must not be used to explain the paper's hourly forecasting or daily
+simulation results. See the
 [paper-method summary](../README.md#methods-and-paper-terminology) for the
 comparison and task-specific caveats.
 

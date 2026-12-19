@@ -44,29 +44,41 @@ history and attribution. This repository is the home for future HydroPINN work.
 
 ### Methods and paper terminology
 
-The paper, *A Comparative Physics-Informed Deep Learning Framework for
-Rainfall–Runoff Prediction Using Feedforward and Long Short-Term Memory Neural
-Networks*, uses these five method names:
+The paper, *Residual Correction of Conceptual Baselines with Feedforward and
+Long Short-Term Memory Neural Networks for Rainfall–Runoff Prediction: A
+Comparative Study*, uses these five method names:
 
 | Method | Role |
 |---|---|
 | FFN | Plain feedforward neural network |
 | LSTM | Plain long short-term memory neural network |
-| Physical baseline | Conceptual two-reservoir rainfall–runoff model |
-| FFN-PINN | Physics-informed residual model using a feedforward network |
-| LSTM-PINN | Physics-informed residual model using an LSTM network |
+| Physical baseline | Study-specific conceptual rainfall–runoff model (daily: nine-parameter water balance; hourly: fixed two-reservoir simulation) |
+| FFN-ResCorr | Residual-correction network using a feedforward network |
+| LSTM-ResCorr | Residual-correction network using an LSTM network |
 
-Here **physics-informed residual networks** use physical knowledge through a
-fixed conceptual model and a learned correction. The evaluated models do not
-impose differential-equation residual penalties during training and do not
-guarantee water-budget closure. Earlier software variants with physics-penalty
-objectives are separate from these evaluated models.
+Here **residual-correction networks** use physical knowledge through a fixed
+conceptual baseline and a learned correction (daily), or through physical-context
+inputs and recipe-specific prediction references (hourly). They are trained on
+data-fit losses only: they do not impose differential-equation or water-balance
+residual penalties during training and do not guarantee water-budget closure. They
+are not PINNs. The conceptual baselines are study-specific constructions, not
+published models, so the results concern these recipes and not physics-informed
+machine learning in general.
 
-Saved artifacts may use `FFN+PINN` and `LSTM+PINN` for FFN-PINN and LSTM-PINN;
-the standalone `PINN` label in those study artifacts denotes the physical
-baseline. Forecast references and physical-context inputs differ between the
-FFN-PINN and LSTM-PINN workflows, so the label alone is not a complete recipe.
-See [Model semantics](HydroPINN/APPROACHES.md) and the
+The software also contains modes that train with an explicit physics residual in
+the loss, labelled `FFN+PINN` and `LSTM+PINN` in the GUI and sweep tools (reduced
+reservoir profile; see [Model semantics](HydroPINN/APPROACHES.md) and the
+[method audit](HydroPINN/METHOD_AUDIT.md)). Those are genuine PINN modes. They
+were not evaluated in the paper, and their loss equations must not be used to
+explain its results.
+
+Label caution: saved *study* artifacts of the paper use `FFN+PINN` and `LSTM+PINN`
+for FFN-ResCorr and LSTM-ResCorr, and the standalone `PINN` label in those study
+artifacts denotes the physical baseline. These artifact labels are historical and
+are kept so existing artifacts and loaders keep working; they do not mean the
+physics-penalty modes above. Forecast references and physical-context inputs differ
+between the FFN-ResCorr and LSTM-ResCorr workflows, so the label alone is not a
+complete recipe. See [Model semantics](HydroPINN/APPROACHES.md) and the
 [application guide](HydroPINN/README.md) for implementation details. Neither
 hourly forecasting nor daily simulation scores should be transferred to another
 task without its exact data and evaluation contract.
