@@ -1,6 +1,6 @@
 // Command-line driver for HydroPINN's daily-simulation mode with the five methods (Qt-free).
-//   daily_methods_cli METHOD DAILY.csv FIT_END_YEAR SCORE_START_YEAR SCORE_END_YEAR OUT_DIR [CALIBRATION_SEED]
-//   METHOD: physical | ffn | ffn_hybrid | lstm | lstm_hybrid | kernel | ffn_pinn | lstm_pinn   (the *_pinn methods train with the water-balance penalty, frozen lambda FFN 10 / LSTM 1, no checkpoint export)
+//   daily_methods_cli METHOD DAILY.csv FIT_END_YEAR SCORE_START_YEAR SCORE_END_YEAR OUT_DIR [CALIBRATION_SEED] [--lambda L]
+//   METHOD: physical | ffn | ffn_hybrid | lstm | lstm_hybrid | kernel | ffn_pinn | lstm_pinn   (the *_pinn methods train with the water-balance penalty, frozen lambda FFN 10 / LSTM 1 unless --lambda L is given (ffn_pinn with a large L is the physics-dominated network), no checkpoint export)
 // Writes OUT_DIR/predictions.csv (date,observed_mm_h,predicted_mm_h[,seed42,seed43,seed44]), OUT_DIR/report.txt and, for methods that use the baseline, OUT_DIR/baseline_params.txt.
 // Neural jobs retain models/seed{42,43,44}.pt, including TRAIN scalers and baseline parameters.
 // No-fit reload: daily_methods_cli --reload CHECKPOINT.pt DAILY.csv NEW_PREDICTIONS.csv
@@ -20,13 +20,16 @@ int main(int argc,char** argv){try{
         f<<std::setprecision(17)<<"date,predicted_mm_h\n";for(size_t i=kSpinUpDays;i<p.size();++i)f<<t.date[i]<<','<<p[i]<<"\n";
         std::cout<<"PASS fresh-process daily checkpoint reload (no fitting)\n";return 0;
     }
-    if(argc<7||argc>8)throw std::invalid_argument("Usage: daily_methods_cli METHOD DAILY.csv FIT_END_YEAR SCORE_START_YEAR SCORE_END_YEAR OUT_DIR [CALIBRATION_SEED]");
+    double pinnLambda=-1;   // optional "--lambda L" (anywhere after the method): penalty weight of the *_pinn methods; default is the frozen weight (FFN 10, LSTM 1)
+    {int w=1;for(int i=1;i<argc;++i){if(std::string(argv[i])=="--lambda"){if(i+1>=argc)throw std::invalid_argument("--lambda needs a value");size_t used=0;const std::string v=argv[i+1];pinnLambda=std::stod(v,&used);if(used!=v.size()||!std::isfinite(pinnLambda)||pinnLambda<=0)throw std::invalid_argument("--lambda must be a positive number");++i;}else argv[w++]=argv[i];}argc=w;}
+    if(argc<7||argc>8)throw std::invalid_argument("Usage: daily_methods_cli METHOD DAILY.csv FIT_END_YEAR SCORE_START_YEAR SCORE_END_YEAR OUT_DIR [CALIBRATION_SEED] [--lambda L]");
     const std::string name=argv[1];DailyMethod m;
     if(name=="physical")m=DailyMethod::PhysicalBaseline;else if(name=="ffn")m=DailyMethod::Ffn;else if(name=="ffn_hybrid")m=DailyMethod::FfnHybrid;else if(name=="lstm")m=DailyMethod::Lstm;
     else if(name=="lstm_hybrid")m=DailyMethod::LstmHybrid;else if(name=="ffn_pinn")m=DailyMethod::FfnPinn;else if(name=="lstm_pinn")m=DailyMethod::LstmPinn;else if(name=="kernel")m=DailyMethod::KernelReference;else throw std::invalid_argument("Unknown method "+name);
     const int fitEnd=strictInt(argv[3]),s0=strictInt(argv[4]),s1=strictInt(argv[5]);const std::filesystem::path out=argv[6];
     if(std::filesystem::exists(out))throw std::invalid_argument("Refusing existing output directory");
     FiveMethodOptions opt;if(argc==8)opt.calibrationSeed=strictInt(argv[7]);
+    if(pinnLambda>0){if(!methodIsPinn(m))throw std::invalid_argument("--lambda applies only to ffn_pinn and lstm_pinn");opt.pinnLambda=pinnLambda;}
     const auto t=loadDailyCsv(argv[2]);if(t.date.back()>="2023-10-15")throw std::runtime_error("Daily file reaches the reserved period");
     if(!std::filesystem::create_directories(out))throw std::runtime_error("Refusing existing output directory");
     if(methodIsNeural(m))opt.checkpointDirectory=(out/"models").string();

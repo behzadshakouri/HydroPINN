@@ -70,7 +70,11 @@ constexpr double kDailyLearningRate=2e-3,kDailyWeightDecay=1e-4;
 struct DailyNet:torch::nn::Module{
     bool lstm;torch::nn::Sequential ffn{nullptr};torch::nn::LSTM rnn{nullptr};torch::nn::Linear head{nullptr};
     DailyNet(bool l,int in,int outputs=1):lstm(l){
-        if(!l)ffn=register_module("ffn",torch::nn::Sequential(torch::nn::Linear(in,kDailyWidth),torch::nn::SiLU(),torch::nn::Linear(kDailyWidth,kDailyWidth),torch::nn::SiLU(),torch::nn::Linear(kDailyWidth,outputs)));
+        if(!l){
+            // Construct the layers in separate statements: C++ leaves the evaluation order of function arguments unspecified (GCC evaluates right to left), so building them inside one Sequential(...) call made the random initial weights compiler-dependent.
+            torch::nn::Linear inputLayer(in,kDailyWidth);torch::nn::Linear hiddenLayer(kDailyWidth,kDailyWidth);torch::nn::Linear outputLayer(kDailyWidth,outputs);
+            ffn=register_module("ffn",torch::nn::Sequential(inputLayer,torch::nn::SiLU(),hiddenLayer,torch::nn::SiLU(),outputLayer));
+        }
         else{rnn=register_module("rnn",torch::nn::LSTM(torch::nn::LSTMOptions(in,kDailyWidth).batch_first(true)));head=register_module("head",torch::nn::Linear(kDailyWidth,outputs));}
     }
     torch::Tensor forward(const torch::Tensor& x){if(!lstm)return ffn->forward(x).squeeze(-1);auto o=std::get<0>(rnn->forward(x));return head->forward(o.select(1,o.size(1)-1)).squeeze(-1);}
