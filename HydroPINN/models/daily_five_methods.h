@@ -17,12 +17,13 @@
 #include <filesystem>
 #include <set>
 namespace hydro_daily {
-enum class DailyMethod{PhysicalBaseline,Ffn,FfnHybrid,Lstm,LstmHybrid,KernelReference};
+enum class DailyMethod{PhysicalBaseline,Ffn,FfnHybrid,Lstm,LstmHybrid,KernelReference,FfnPinn,LstmPinn};   // FfnPinn/LstmPinn: loss-based water-balance penalty (real PINN), variant P1
 inline const char* methodName(DailyMethod m){switch(m){case DailyMethod::PhysicalBaseline:return "Physical baseline";case DailyMethod::Ffn:return "FFN";case DailyMethod::FfnHybrid:return "FFN hybrid";
-    case DailyMethod::Lstm:return "LSTM";case DailyMethod::LstmHybrid:return "LSTM hybrid";default:return "Kernel reference";}}
-inline bool methodIsNeural(DailyMethod m){return m==DailyMethod::Ffn||m==DailyMethod::FfnHybrid||m==DailyMethod::Lstm||m==DailyMethod::LstmHybrid;}
+    case DailyMethod::Lstm:return "LSTM";case DailyMethod::LstmHybrid:return "LSTM hybrid";case DailyMethod::FfnPinn:return "FFN-PINN";case DailyMethod::LstmPinn:return "LSTM-PINN";default:return "Kernel reference";}}
+inline bool methodIsNeural(DailyMethod m){return m==DailyMethod::Ffn||m==DailyMethod::FfnHybrid||m==DailyMethod::Lstm||m==DailyMethod::LstmHybrid||m==DailyMethod::FfnPinn||m==DailyMethod::LstmPinn;}
+inline bool methodIsPinn(DailyMethod m){return m==DailyMethod::FfnPinn||m==DailyMethod::LstmPinn;}
 inline bool methodIsHybrid(DailyMethod m){return m==DailyMethod::FfnHybrid||m==DailyMethod::LstmHybrid;}
-inline bool methodIsRecurrent(DailyMethod m){return m==DailyMethod::Lstm||m==DailyMethod::LstmHybrid;}
+inline bool methodIsRecurrent(DailyMethod m){return m==DailyMethod::Lstm||m==DailyMethod::LstmHybrid||m==DailyMethod::LstmPinn;}
 inline bool methodUsesBaseline(DailyMethod m){return m==DailyMethod::PhysicalBaseline||methodIsHybrid(m);}
 
 // ---------------- daily physical baseline ----------------
@@ -68,9 +69,9 @@ constexpr int kDailyWidth=32,kDailyBatch=128,kDailyFfnEpochs=600,kDailyLstmEpoch
 constexpr double kDailyLearningRate=2e-3,kDailyWeightDecay=1e-4;
 struct DailyNet:torch::nn::Module{
     bool lstm;torch::nn::Sequential ffn{nullptr};torch::nn::LSTM rnn{nullptr};torch::nn::Linear head{nullptr};
-    DailyNet(bool l,int in):lstm(l){
-        if(!l)ffn=register_module("ffn",torch::nn::Sequential(torch::nn::Linear(in,kDailyWidth),torch::nn::SiLU(),torch::nn::Linear(kDailyWidth,kDailyWidth),torch::nn::SiLU(),torch::nn::Linear(kDailyWidth,1)));
-        else{rnn=register_module("rnn",torch::nn::LSTM(torch::nn::LSTMOptions(in,kDailyWidth).batch_first(true)));head=register_module("head",torch::nn::Linear(kDailyWidth,1));}
+    DailyNet(bool l,int in,int outputs=1):lstm(l){
+        if(!l)ffn=register_module("ffn",torch::nn::Sequential(torch::nn::Linear(in,kDailyWidth),torch::nn::SiLU(),torch::nn::Linear(kDailyWidth,kDailyWidth),torch::nn::SiLU(),torch::nn::Linear(kDailyWidth,outputs)));
+        else{rnn=register_module("rnn",torch::nn::LSTM(torch::nn::LSTMOptions(in,kDailyWidth).batch_first(true)));head=register_module("head",torch::nn::Linear(kDailyWidth,outputs));}
     }
     torch::Tensor forward(const torch::Tensor& x){if(!lstm)return ffn->forward(x).squeeze(-1);auto o=std::get<0>(rnn->forward(x));return head->forward(o.select(1,o.size(1)-1)).squeeze(-1);}
 };
@@ -177,8 +178,71 @@ inline std::vector<double> trainDailyNetwork(bool lstm,bool residual,int seed,co
     return out;
 }
 
+// ---------------- loss-based PINN (variant P1: total water-balance penalty) ----------------
+// Port of the Python prototype analysis_20261223_pinn_loss/train_arm.py (frozen config FROZEN_CONFIG.json). Same recipe as the plain networks, but the head has four
+// outputs [Q, S, F, G] (discharge and the three storages of the calibrated daily water balance, S = C sigmoid, F and G = fit-window-simulated sd x softplus):
+//   L = MSE(Q_std) + lambda * mean(r_t^2) / sigma^2,  r_t = (S+F+G)_t - (S+F+G)_{t-1} - (P_t - ET_t(S_t) - relu(Q_t)),  sigma = 24 sd(Q_fit)  [mm/day]
+// ET_t uses the calibrated seasonal law on the CURRENT-day storage. The storages are not observed and are not states; the penalty is soft (no closure guarantee).
+// Rain only. Checkpoint export is not implemented for this method (the bundle schema holds one output).
+constexpr double kPinnLambdaFfn=10.,kPinnLambdaLstm=1.;
+struct WaterBalanceStates{std::vector<double> q,S,F,G;};   // q in mm/day; storages after each day
+inline WaterBalanceStates simulateWaterBalanceStates(const WaterBalanceParams& p,const std::vector<double>& rain,const std::vector<int>& doy){
+    const double i=p[0],C=p[1],g=p[2],e0=p[3],e1=p[4],phi=p[5],kf=p[6],kp=p[7],ks=p[8],cs=2*M_PI/365.25;
+    double S=.5*C,F=0,G=0;WaterBalanceStates o;o.q.resize(rain.size());o.S=o.F=o.G=o.q;
+    for(size_t t=0;t<rain.size();++t){
+        const double P=rain[t],qi=i*P,Pp=P-qi;double R=Pp*std::pow(S/C,g);S+=Pp-R;if(S>C){R+=S-C;S=C;}
+        double et=e0+e1*std::cos(cs*(doy[t]-phi));if(et<0)et=0;et=std::min(et*S/C,S);S-=et;
+        const double L=kp*S;S-=L;F+=R;const double fq=kf*F;F-=fq;G+=L;const double gq=ks*G;G-=gq;o.q[t]=qi+fq+gq;o.S[t]=S;o.F[t]=F;o.G[t]=G;
+    }
+    return o;
+}
+inline std::vector<double> trainDailyPinn(bool lstm,int seed,const std::vector<double>& rain,const std::vector<int>& doy,const std::vector<double>& qMmH,
+                                          const std::vector<bool>& fitMask,const WaterBalanceParams& phys,double lambda,int epochsOverride=0){
+    const int n=static_cast<int>(rain.size());if(!(lambda>=0)||!std::isfinite(lambda))throw std::invalid_argument("Invalid PINN lambda");
+    torch::set_num_threads(1);try{torch::set_num_interop_threads(1);}catch(const c10::Error&){}
+    torch::manual_seed(seed);
+    const auto X=designMatrix(rain,doy);std::vector<int> fit;for(int i=kSpinUpDays;i<n;++i)if(fitMask[i]&&std::isfinite(qMmH[i]))fit.push_back(i);
+    if(fit.size()<800)throw std::invalid_argument("Fit period needs at least 800 days with observed flow.");
+    const int p=15;std::vector<double> mu(p,0.),sd(p,0.);
+    for(int j=0;j<p;++j){for(int i:fit)mu[j]+=X[i][j];mu[j]/=fit.size();for(int i:fit)sd[j]+=std::pow(X[i][j]-mu[j],2);sd[j]=std::max(std::sqrt(sd[j]/fit.size()),1e-9);}
+    double rm=0,rs=0;for(int i:fit)rm+=rain[i];rm/=fit.size();for(int i:fit)rs+=std::pow(rain[i]-rm,2);rs=std::max(std::sqrt(rs/fit.size()),1e-9);
+    double qm=0,qs=0;for(int i:fit)qm+=qMmH[i];qm/=fit.size();for(int i:fit)qs+=std::pow(qMmH[i]-qm,2);qs=std::sqrt(qs/fit.size());if(!(qs>0))throw std::runtime_error("Degenerate target scale");
+    const double sigma=24.*qs,C=phys[1],e0=phys[3],e1=phys[4],phi=phys[5],cs=2*M_PI/365.25;
+    const auto sim=simulateWaterBalanceStates(phys,rain,doy);
+    auto popSd=[&](const std::vector<double>& v){double m=0;for(int i:fit)m+=v[i];m/=fit.size();double s=0;for(int i:fit)s+=std::pow(v[i]-m,2);return std::sqrt(s/fit.size());};
+    const double sF=std::max(popSd(sim.F),1e-3),sG=std::max(popSd(sim.G),1e-3);
+    const int F=lstm?3:p,seq=kDailySequence,per=lstm?seq*F:p;
+    auto sample=[&](int i,float* dst){
+        if(!lstm){for(int j=0;j<p;++j)dst[j]=static_cast<float>((X[i][j]-mu[j])/sd[j]);return;}
+        for(int t=0;t<seq;++t){const int k=i-seq+1+t;dst[t*3]=static_cast<float>((rain[k]-rm)/rs);dst[t*3+1]=static_cast<float>(X[k][13]);dst[t*3+2]=static_cast<float>(X[k][14]);}
+    };
+    auto build=[&](const std::vector<int>& idx){torch::Tensor x=lstm?torch::zeros({(int64_t)idx.size(),seq,F}):torch::zeros({(int64_t)idx.size(),p});float* d=x.data_ptr<float>();for(size_t r=0;r<idx.size();++r)sample(idx[r],d+r*per);return x;};
+    std::vector<int> prev(fit.size());for(size_t r=0;r<fit.size();++r)prev[r]=fit[r]-1;
+    const auto xf=build(fit),xp=build(prev);torch::Tensor yf=torch::zeros({(int64_t)fit.size()}),Pt=torch::zeros({(int64_t)fit.size()}),Dt=torch::zeros({(int64_t)fit.size()});
+    for(size_t r=0;r<fit.size();++r){yf[r]=static_cast<float>((qMmH[fit[r]]-qm)/qs);Pt[r]=static_cast<float>(rain[fit[r]]);Dt[r]=static_cast<float>(doy[fit[r]]);}
+    if(!torch::isfinite(xf).all().item<bool>()||!torch::isfinite(xp).all().item<bool>()||!torch::isfinite(yf).all().item<bool>())throw std::runtime_error("Nonfinite training tensors");
+    DailyNet net(lstm,F,4);torch::optim::Adam opt(net.parameters(),torch::optim::AdamOptions(kDailyLearningRate).weight_decay(kDailyWeightDecay));
+    const int epochs=epochsOverride>0?epochsOverride:(lstm?kDailyLstmEpochs:kDailyFfnEpochs);net.train();
+    for(int e=0;e<epochs;++e){auto perm=torch::randperm(fit.size());
+        for(size_t s=0;s<fit.size();s+=kDailyBatch){auto id=perm.slice(0,s,std::min<size_t>(s+kDailyBatch,fit.size()));auto x=xf.index_select(0,id),y=yf.index_select(0,id);
+            opt.zero_grad();auto o1=net.forward(x);auto loss=torch::mse_loss(o1.select(1,0),y);
+            if(lambda>0){auto o0=net.forward(xp.index_select(0,id));
+                auto S1=C*torch::sigmoid(o1.select(1,1)),F1=sF*torch::softplus(o1.select(1,2)),G1=sG*torch::softplus(o1.select(1,3));
+                auto S0=C*torch::sigmoid(o0.select(1,1)),F0=sF*torch::softplus(o0.select(1,2)),G0=sG*torch::softplus(o0.select(1,3));
+                auto qh=torch::relu((o1.select(1,0)*qs+qm)*24.);auto etc=torch::clamp_min(e0+e1*torch::cos(cs*(Dt.index_select(0,id)-phi)),0.);
+                auto et=torch::minimum(etc*S1/C,S1);auto r=(S1+F1+G1)-(S0+F0+G0)-(Pt.index_select(0,id)-et-qh);
+                loss=loss+lambda*(r*r).mean()/(sigma*sigma);}
+            if(!std::isfinite(loss.item<double>()))throw std::runtime_error("Nonfinite training loss");loss.backward();opt.step();}}
+    checkDailyWeights(net);net.eval();torch::NoGradGuard g;std::vector<double> out(n,std::nan(""));
+    std::vector<int> all;for(int i=kSpinUpDays;i<n;++i)all.push_back(i);
+    for(size_t s=0;s<all.size();s+=512){std::vector<int> chunk(all.begin()+s,all.begin()+std::min(all.size(),s+512));const auto features=build(chunk);if(!torch::isfinite(features).all().item<bool>())throw std::runtime_error("Nonfinite daily inference features");
+        auto pred=net.forward(features).select(1,0);if(!torch::isfinite(pred).all().item<bool>())throw std::runtime_error("Nonfinite daily raw predictions");
+        for(size_t r=0;r<chunk.size();++r)out[chunk[r]]=reconstructDailyPrediction(pred[r].item<float>(),0.,qm,qs);}
+    return out;
+}
+
 // ---------------- driver ----------------
-struct FiveMethodOptions{std::vector<int> seeds{42,43,44};int calibrationSeed=0;int epochsOverride=0;std::string checkpointDirectory;};
+struct FiveMethodOptions{std::vector<int> seeds{42,43,44};int calibrationSeed=0;int epochsOverride=0;std::string checkpointDirectory;double pinnLambda=-1;};   // pinnLambda < 0: frozen defaults (LSTM 1, FFN 10)
 struct FiveMethodRun{DailyRun run;std::string description;WaterBalanceParams parameters{};bool haveParameters=false;std::vector<std::vector<double>> perSeed;};
 // Fits strictly on years <= fitEndYear and scores years scoreStartYear..scoreEndYear (> fitEndYear) on days with observed flow; neural methods are the mean of the seeds.
 inline FiveMethodRun runDailyMethod(const DailyTable& t,DailyMethod method,int fitEndYear,int scoreStartYear,int scoreEndYear,const FiveMethodOptions& opt=FiveMethodOptions()){
@@ -186,14 +250,14 @@ inline FiveMethodRun runDailyMethod(const DailyTable& t,DailyMethod method,int f
     if(method==DailyMethod::KernelReference){FiveMethodRun r;r.run=runDaily(t,fitEndYear,scoreStartYear,scoreEndYear);r.description="Kernel reference";return r;}
     std::vector<bool> fit(t.rain.size());for(size_t i=0;i<fit.size();++i)fit[i]=t.year[i]<=fitEndYear;
     FiveMethodRun r;std::vector<double> base;
-    if(methodUsesBaseline(method)){r.parameters=calibrateWaterBalance(t.rain,t.doy,t.q,fit,opt.calibrationSeed);r.haveParameters=true;const auto s=simulateWaterBalance(r.parameters,t.rain,t.doy);base.resize(s.size());for(size_t i=0;i<s.size();++i)base[i]=s[i]/24.;}
+    if(methodUsesBaseline(method)||methodIsPinn(method)){r.parameters=calibrateWaterBalance(t.rain,t.doy,t.q,fit,opt.calibrationSeed);r.haveParameters=true;const auto s=simulateWaterBalance(r.parameters,t.rain,t.doy);base.resize(s.size());for(size_t i=0;i<s.size();++i)base[i]=s[i]/24.;}
     std::vector<double> pred;
     if(method==DailyMethod::PhysicalBaseline)pred=base;
     else{pred.assign(t.rain.size(),0.);const bool lstm=methodIsRecurrent(method),res=methodIsHybrid(method);
         if(opt.seeds.empty())throw std::invalid_argument("At least one seed is required");
         if(!opt.checkpointDirectory.empty()){if(!std::filesystem::create_directories(opt.checkpointDirectory))throw std::runtime_error("Refusing existing daily checkpoint directory");}
         DailyNetworkBinding binding;binding.fitEndYear=fitEndYear;binding.physics=r.parameters;
-        for(int seed:opt.seeds){const auto exportPath=opt.checkpointDirectory.empty()?std::string():opt.checkpointDirectory+"/seed"+std::to_string(seed)+".pt";auto one=trainDailyNetwork(lstm,res,seed,t.rain,t.doy,t.q,fit,base,opt.epochsOverride,exportPath,binding);for(size_t i=0;i<pred.size();++i)pred[i]+=one[i]/opt.seeds.size();r.perSeed.push_back(std::move(one));}}
+        for(int seed:opt.seeds){const auto exportPath=opt.checkpointDirectory.empty()?std::string():opt.checkpointDirectory+"/seed"+std::to_string(seed)+".pt";auto one=methodIsPinn(method)?trainDailyPinn(lstm,seed,t.rain,t.doy,t.q,fit,r.parameters,opt.pinnLambda>=0?opt.pinnLambda:(lstm?kPinnLambdaLstm:kPinnLambdaFfn),opt.epochsOverride):trainDailyNetwork(lstm,res,seed,t.rain,t.doy,t.q,fit,base,opt.epochsOverride,exportPath,binding);for(size_t i=0;i<pred.size();++i)pred[i]+=one[i]/opt.seeds.size();r.perSeed.push_back(std::move(one));}}
     r.run.prediction=pred;std::vector<double> o,p;std::map<int,std::pair<std::vector<double>,std::vector<double>>> by;
     for(size_t i=0;i<t.rain.size();++i)if(t.year[i]>=scoreStartYear&&t.year[i]<=scoreEndYear&&std::isfinite(t.q[i])){o.push_back(t.q[i]);p.push_back(pred[i]);by[t.year[i]].first.push_back(t.q[i]);by[t.year[i]].second.push_back(pred[i]);}
     if(o.empty())throw std::invalid_argument("No observed flow in the scoring years.");

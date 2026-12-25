@@ -1,6 +1,6 @@
 // Command-line driver for HydroPINN's daily-simulation mode with the five methods (Qt-free).
 //   daily_methods_cli METHOD DAILY.csv FIT_END_YEAR SCORE_START_YEAR SCORE_END_YEAR OUT_DIR [CALIBRATION_SEED]
-//   METHOD: physical | ffn | ffn_hybrid | lstm | lstm_hybrid | kernel
+//   METHOD: physical | ffn | ffn_hybrid | lstm | lstm_hybrid | kernel | ffn_pinn | lstm_pinn   (the *_pinn methods train with the water-balance penalty, frozen lambda FFN 10 / LSTM 1, no checkpoint export)
 // Writes OUT_DIR/predictions.csv (date,observed_mm_h,predicted_mm_h[,seed42,seed43,seed44]), OUT_DIR/report.txt and, for methods that use the baseline, OUT_DIR/baseline_params.txt.
 // Neural jobs retain models/seed{42,43,44}.pt, including TRAIN scalers and baseline parameters.
 // No-fit reload: daily_methods_cli --reload CHECKPOINT.pt DAILY.csv NEW_PREDICTIONS.csv
@@ -23,7 +23,7 @@ int main(int argc,char** argv){try{
     if(argc<7||argc>8)throw std::invalid_argument("Usage: daily_methods_cli METHOD DAILY.csv FIT_END_YEAR SCORE_START_YEAR SCORE_END_YEAR OUT_DIR [CALIBRATION_SEED]");
     const std::string name=argv[1];DailyMethod m;
     if(name=="physical")m=DailyMethod::PhysicalBaseline;else if(name=="ffn")m=DailyMethod::Ffn;else if(name=="ffn_hybrid")m=DailyMethod::FfnHybrid;else if(name=="lstm")m=DailyMethod::Lstm;
-    else if(name=="lstm_hybrid")m=DailyMethod::LstmHybrid;else if(name=="kernel")m=DailyMethod::KernelReference;else throw std::invalid_argument("Unknown method "+name);
+    else if(name=="lstm_hybrid")m=DailyMethod::LstmHybrid;else if(name=="ffn_pinn")m=DailyMethod::FfnPinn;else if(name=="lstm_pinn")m=DailyMethod::LstmPinn;else if(name=="kernel")m=DailyMethod::KernelReference;else throw std::invalid_argument("Unknown method "+name);
     const int fitEnd=strictInt(argv[3]),s0=strictInt(argv[4]),s1=strictInt(argv[5]);const std::filesystem::path out=argv[6];
     if(std::filesystem::exists(out))throw std::invalid_argument("Refusing existing output directory");
     FiveMethodOptions opt;if(argc==8)opt.calibrationSeed=strictInt(argv[7]);
