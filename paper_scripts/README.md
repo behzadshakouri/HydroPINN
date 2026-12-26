@@ -37,3 +37,18 @@ The manuscript components, finished figures and PDFs remain in the authors'
 Dropbox workspace. This repository is a script archive, not a self-contained
 paper/data release; its older `build.py` also needs those manuscript components
 and the archived manuscript referenced in that script.
+
+## Diagnosing weak NSE values from existing outputs
+
+```bash
+python3 paper_scripts/analysis_20261224_misspec/diagnose_weak_nse.py \
+  --workspace '/path/to/HydroPINN paper' --output-dir /tmp/hydropinn-nse-audit
+```
+
+This reads the already-completed calibrated-ET runs for the four catchments and
+writes fold/pooled/seed metrics, top-error dates and input SHA-256 hashes. It
+checks the exact identity `SSE = mean-bias term + spread-mismatch term +
+imperfect-correlation term`. The correlation term is not a diagnosis of timing
+error or causation. No observations are fetched and no model is fitted or run.
+The frozen original scores remain the primary study outcomes; this audit does
+not authorize retraining or replacement of weak results.
