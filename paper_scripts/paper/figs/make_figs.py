@@ -27,7 +27,7 @@ def dose(ax, big=False):
     ax.set_xscale('log'); ax.set_xticks([0.3,0.5,1,2,4,8]); ax.set_xticklabels(['0.3','0.5','1','2','4','8'])
     ax.set_xlabel('capacity-to-demand index $s$ (computed before any network is trained)')
     ax.set_ylabel('volume bias added by the penalty\n(PBIAS points, LSTM)')
-    ax.text(1.03,62,'$s=1$: balance can just close',color=MUTED,fontsize=8,va='top')
+    ax.text(1.03,62,'$s=1$: ET capacity equals rainfall minus runoff',color=MUTED,fontsize=8,va='top')
     ax.text(0.29,-3.6,'within $\\pm5$ points',color=MUTED,fontsize=8,va='top')
     for s in ('top','right'): ax.spines[s].set_visible(False)
     ax.set_ylim(-12,68); ax.set_xlim(0.27,9.5)
