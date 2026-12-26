@@ -1,0 +1,10 @@
+{
+ "frozen_utc": "2026-12-24T23:45:40Z",
+ "note": "Frozen before any MISSPEC job ran. Analysis script is frozen separately before any score is read.",
+ "regression": "run_misspec.py check: ffn P1 lambda10 2018 s42 and ffn control reproduce stored dev jobs, max|diff| = 0.0 mm/h",
+ "sha256": {
+  "MISSPEC_PLAN_20261224.md": "02aedf9a63a9f48215e3c93bb6c018cd0e02a511637250b73b4d385ca9fe558f",
+  "train_misspec.py": "1e746586132666064de1b2cff13199628ecea6d68b101da1943c8d0a67a19e2e",
+  "run_misspec.py": "e3eec9f1f9c330050218e4ecb4c93d20fa784e94c327eb5ecd51b9f15eebd5e2"
+ }
+}

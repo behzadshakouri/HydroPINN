@@ -1,0 +1,8 @@
+{
+ "frozen_utc": "2026-12-25T04:09:19Z",
+ "note": "P-A1 PINN dose-response code and amendment, frozen before any PINN run",
+ "sha256": {
+  "analysis_20261224_misspec/run_pinn_dose.py": "be7e3f1896d77eded880e0051f371c7194a44e28802f01fa3ff0b808529cc078",
+  "MISSPEC_PLAN_AMENDMENTS.md": "db5309c6020a17966ae8509c04129cd46e0e2daefc93dc040b0dc06418cbfe02"
+ }
+}

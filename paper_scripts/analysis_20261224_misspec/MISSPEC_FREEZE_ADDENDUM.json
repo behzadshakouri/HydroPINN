@@ -1,0 +1,11 @@
+{
+ "frozen_utc": "2026-12-25T00:27:55Z",
+ "note": "Addendum analysis and add-on code frozen before any MISSPEC score was read. check_runs.py reads no scores.",
+ "sha256": {
+  "analysis_20261224_misspec/analysis_addendum.py": "18cb3f01923a8b72ad99967149b8e4f7f2e467df6eec1c91fe7cdca52f11683c",
+  "analysis_20261224_misspec/train_misspec2.py": "400ec3973de6755b9ea074d67f8d0bb6e7a4429cdbd4c2409b5ac6e1da6ff74d",
+  "analysis_20261224_misspec/run_misspec2.py": "ca4547d6fa50a5527c84272749eef43bcfb8067011517c324f725feb36c9a6a7",
+  "analysis_20261224_misspec/check_runs.py": "de7c90c58556e70c9fdb6ae8c1ac2076597890dda4380060418771219dc7d7e0",
+  "MISSPEC_PLAN_AMENDMENTS.md": "71e896109b4b97d5120cb36a3a03fb151ff1454d0dad5a6ea273fc71722ccdff"
+ }
+}

@@ -1,0 +1,8 @@
+{
+ "run_lstm_gauges.py": "798fc5cddc35749cb537d859241b8d20bf3d0f70b1f3659858a3a97f0ddfb0f1",
+ "run_pinn_gauges.py": "fb58b51d82a43d754c987fbf1a0f6216bd61a9242fcf142eb9bce9c88a93fd50",
+ "run_gauges.py": "55dab287ac57e8e7325e9f1219ba7fe18ae2fa0630bfcef5964806f6bc5166dc",
+ "run_misspec.py": "e3eec9f1f9c330050218e4ecb4c93d20fa784e94c327eb5ecd51b9f15eebd5e2",
+ "train_misspec2.py": "400ec3973de6755b9ea074d67f8d0bb6e7a4429cdbd4c2409b5ac6e1da6ff74d",
+ "/home/arash/Dropbox/HydroPINN paper/analysis_20261223_pinn_loss/wb.py": "1a81178edc14ac05038164fe3e7c8ee8b5fdc139dc94b1f363a1c7b3bb63b225"
+}

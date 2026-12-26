@@ -1,0 +1,1 @@
+Scripts behind the misspecification / PINN paper (analysis, run drivers, freeze hash files, figure and build scripts). Data, run outputs, figures and PDFs are not included. Paths inside the scripts point to the authors' Dropbox workspace layout (analysis_20261224_misspec, analysis_20261223_pinn_loss, paper/figs).

@@ -1,0 +1,7 @@
+{
+ "frozen_utc": "2026-12-24T23:47:10Z",
+ "note": "Analysis script frozen before any MISSPEC score was read; selftest on old dev jobs reproduced 0.789/0.809 (LSTM) and 0.611/0.806 (FFN).",
+ "sha256": {
+  "analysis_20261224_misspec/aggregate_misspec.py": "b7dab7e687bf3f1156c9fe00d573dc0dc650240f08baecd6642900828c2acb19"
+ }
+}

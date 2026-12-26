@@ -1,0 +1,16 @@
+{
+ "run_gauges.py": "55dab287ac57e8e7325e9f1219ba7fe18ae2fa0630bfcef5964806f6bc5166dc",
+ "s_gauges.py": "f73c6b3956758568cd6c1768f79c1d1452313a8a3998976b662908e79fa76bf1",
+ "analysis_gauges.py": "c860ee6efbca09dc38deb7263f9281101c052b45aee40f55e37606f9b35a8658",
+ "newgauges/make_daily_gauges.py": "1b9d3e92612d313a5744cc23d85bcf51b5dcb35a96fd640b76b00a86aeed48f6",
+ "newgauges/fetch_flow.py": "b2ad4d86ef9de7ddc71678a3b0a0f4933285e6e12d5de8490ea254b84ab79963",
+ "newgauges/daily_01435000.csv": "89cf0d92222e9d9a78575e09e9f28d98e3ea38af7ba737d143229fe3e0f67557",
+ "newgauges/daily_02111500.csv": "54eec5d0ab6061af5d83efe5250c342dafeeb28a49047edf21bae0b447a4e423",
+ "s_gauges_report.txt": "bfa34622ac6e7f06747bc8df075d5a3f5982ee16fca34fd13551e710844c7b08",
+ "calib/nc_2016/baseline_params.txt": "d6b48c436477fc6a274a2b9b8adbd757de2c9d6428609725c8f1adf725d19129",
+ "calib/nc_2017/baseline_params.txt": "6a9ab8bea94256a748c63318ac5f6a05e8db7a17c26d158ae22f88d3510e5151",
+ "calib/nc_2018/baseline_params.txt": "dcf9e9574659947f45c854d73681538a1f0d7b1bc6568271e16f3a8fcc34d593",
+ "calib/ny_2016/baseline_params.txt": "45dd1339d6be62dfc0712e24c017a637ccfcf1d522c103ff6d1b48ca36eef6d0",
+ "calib/ny_2017/baseline_params.txt": "042172752b5d3a0e42474f3301ed7ac0e8448b9de0b2c9a8b0c354bf9138c1bf",
+ "calib/ny_2018/baseline_params.txt": "9099389c50f515fa38a0504b8973140c62ddc1d512e82d52b5040595d0c1818c"
+}
