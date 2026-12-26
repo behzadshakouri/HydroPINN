@@ -1,9 +1,11 @@
 import matplotlib; matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 from matplotlib.patches import FancyBboxPatch, FancyArrowPatch
-plt.rcParams.update({'font.family':'DejaVu Sans','font.size':9,'pdf.fonttype':42})
-INK='#222222'; MUTED='#666666'
-CAT={'Sligo Creek, MD':'#0072B2','Little River, CA':'#009E73','Neversink River, NY':'#D55E00','Reddies River, NC':'#CC79A7'}
+import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import v1style
+v1style.setup(9.5)
+INK=v1style.INK; MUTED=v1style.GREY
+CAT={'Sligo Creek, MD':'#2f80a8','Little River, CA':'#1a8a78','Neversink River, NY':'#c9594a','Reddies River, NC':'#c4903a'}
 MK={'Sligo Creek, MD':'o','Little River, CA':'s','Neversink River, NY':'^','Reddies River, NC':'D'}
 # (s, dPBIAS, lo, hi) LSTM, P1 minus control, from tables in the paper (frozen reports)
 D={

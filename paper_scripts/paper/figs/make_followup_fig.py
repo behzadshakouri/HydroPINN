@@ -1,15 +1,17 @@
 """T5: follow-up analyses figure. Values copied from analysis_20261224_misspec/next_report.txt and misspec_pinn_report.txt (frozen reports); no recomputation."""
 import numpy as np, matplotlib; matplotlib.use('Agg')
 import matplotlib.pyplot as plt
-plt.rcParams.update({'font.size': 7, 'axes.linewidth': 0.6})
-OK = ['#0072B2', '#D55E00', '#009E73', '#CC79A7', '#E69F00']
+import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import v1style
+v1style.setup(7.5)
+OK = ['#2f80a8', '#c9594a', '#1a8a78', '#7a5aa6', '#c4903a']
 fig = plt.figure(figsize=(7.2, 5.4)); gs = fig.add_gridspec(2, 6, hspace=0.5, wspace=1.2)
 a = fig.add_subplot(gs[0, :4])
 cats = ['Sligo\nm=0.25', 'Sligo\nm=0.5', 'Little R.\nm=0.25', 'Little R.\nm=0.5', 'Neversink\nm=0.5', 'Reddies\nm=0.5']
 unc = [(53.6, 44.7, 64.7), (33.0, 24.9, 42.1), (12.9, 5.8, 23.7), (9.5, 2.3, 19.2), (8.6, 1.0, 16.4), (34.4, 25.8, 44.2)]
 cor = [(8.5, 2.6, 13.9), (8.5, 2.6, 13.9), (6.4, 0.3, 14.6), (6.4, 0.3, 14.6), (1.2, -5.4, 8.3), (4.9, -5.7, 14.6)]
 x = np.arange(6); w = 0.36
-for j, (d, c, lab) in enumerate(((unc, '#9A9A9A', 'penalty on mis-scaled ET'), (cor, OK[2], 'corrected (index set to 1.5)'))):
+for j, (d, c, lab) in enumerate(((unc, '#aab4bc', 'penalty on mis-scaled ET'), (cor, OK[2], 'corrected (index set to 1.5)'))):
     v = np.array(d); a.bar(x + (j - 0.5) * w, v[:, 0], w, color=c, label=lab, edgecolor='k', lw=0.3); a.errorbar(x + (j - 0.5) * w, v[:, 0], yerr=[v[:, 0] - v[:, 1], v[:, 2] - v[:, 0]], fmt='none', ecolor='k', lw=0.6, capsize=1.5)
 a.axhline(0, color='k', lw=0.5); a.set_xticks(x); a.set_xticklabels(cats, fontsize=6.2); a.set_ylabel('$\\Delta$PBIAS vs. penalty-free LSTM, points'); a.legend(fontsize=6, frameon=False)
 a.set_title('(a) Correcting the evapotranspiration level (Sligo: one corrected condition)', fontsize=7.5, loc='left')

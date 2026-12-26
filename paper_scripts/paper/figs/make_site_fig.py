@@ -8,8 +8,9 @@ from matplotlib.colors import ListedColormap, LightSource
 from matplotlib.gridspec import GridSpec
 from matplotlib.patches import Patch
 ROOT = '/home/arash/Dropbox/HydroPINN paper'
-GDOM = f'{ROOT}/data/hydrofusion_gauge_forcing_2015_2023_20261201/gauge_basin.geojson'  # Sligo gauge domain used to convert discharge to depth (16.7375 km2)
-BASIN = {'md': 'mapdata/md_nldi_basin.geojson', 'lr': 'mapdata/lr_nldi_basin.geojson',
+GDOM = f'{ROOT}/data/hydrofusion_gauge_forcing_2015_2023_20261201/gauge_basin.geojson'  # Sligo gauge domain: basin of the rainfall average and of the discharge-to-depth conversion (16.7375 km2)
+NLDI_MD = 'mapdata/md_nldi_basin.geojson'
+BASIN = {'md': GDOM, 'lr': 'mapdata/lr_nldi_basin.geojson',
          'ny': f'{ROOT}/analysis_20261224_misspec/newgauges/basin_01435000.geojson', 'nc': f'{ROOT}/analysis_20261224_misspec/newgauges/basin_02111500.geojson'}
 NAME = {'md': 'Sligo Creek, MD', 'lr': 'Little River, CA', 'ny': 'Neversink River, NY', 'nc': 'Reddies River, NC'}
 KM = {'md': 1, 'lr': 5, 'ny': 5, 'nc': 5}; OK = {'md': '#0072B2', 'lr': '#D55E00', 'ny': '#009E73', 'nc': '#CC79A7'}
@@ -32,13 +33,13 @@ for col, k in enumerate(BASIN):
     share[k] = [100 * ((cl == i + 1) & mask).sum() / max(1, ((cl > 0) & mask).sum()) for i in range(len(CLS))]
     lat = (bnd.bottom + bnd.top) / 2; mx = 111320 * np.cos(np.radians(lat)) * abs(tr.a); my = 110570 * abs(tr.e)
     ext = [bnd.left, bnd.right, bnd.bottom, bnd.top]; asp = 1 / np.cos(np.radians(lat))
-    fl = gpd.read_file(f'mapdata/{k}_flow.geojson'); gd = gpd.read_file(GDOM).to_crs(4326) if k == 'md' else None
+    fl = gpd.read_file(f'mapdata/{k}_flow.geojson'); gd = gpd.read_file(NLDI_MD).to_crs(4326) if k == 'md' else None
     cx, cy = b.geometry.unary_union.centroid.x, b.geometry.unary_union.centroid.y; ax.plot(cx, cy, 'o', ms=6, color=OK[k], mec='white', mew=0.8, zorder=5)
     ax.annotate(NAME[k], (cx, cy), xytext={'md': (-69.5, 35.5), 'lr': (-121, 46.2), 'ny': (-70.5, 44.8), 'nc': (-86, 30.8)}[k], fontsize=7, ha={'md': 'left', 'lr': 'left', 'ny': 'left', 'nc': 'right'}[k], arrowprops=dict(arrowstyle='-', lw=0.5, color='#555'))
     t = fig.add_subplot(gs[1, col]); ls = LightSource(azdeg=315, altdeg=45)
     z = np.ma.masked_invalid(dem); lo, hi = np.nanpercentile(dem[mask], [1, 99]); rgb = ls.shade(dem, cmap=plt.get_cmap('terrain'), blend_mode='overlay', vert_exag=2.0 if k != 'md' else 4.0, dx=mx, dy=my, vmin=lo - 0.15 * (hi - lo), vmax=hi + 0.15 * (hi - lo))
-    t.imshow(rgb, extent=ext, aspect=asp, interpolation='bilinear'); fl.plot(ax=t, color='#1f5fa8', lw=0.8); b.boundary.plot(ax=t, color='black', lw=1.1); gd.boundary.plot(ax=t, color='#ffffff', lw=0.9, ls='--') if gd is not None else None; t.plot(*g, '^', color='#d6211f', mec='white', mew=0.6, ms=6, zorder=6)
-    t.set_xlim(ext[0], ext[1]); t.set_ylim(ext[2], ext[3]); t.set_title(f'({"bcde"[col]}) {NAME[k]}\n' + (f'NLDI basin {b.to_crs(5070).area.sum()/1e6:.1f} km$^2$ (gauge domain 16.7), ' if k == 'md' else f'{b.to_crs(5070).area.sum()/1e6:.0f} km$^2$, ') + f'{np.nanmin(dem[mask]):.0f}\u2013{np.nanmax(dem[mask]):.0f} m', fontsize=6.0, loc='left')
+    t.imshow(rgb, extent=ext, aspect=asp, interpolation='bilinear'); fl.plot(ax=t, color='#1f5fa8', lw=0.8); b.boundary.plot(ax=t, color='black', lw=1.1); gd.boundary.plot(ax=t, color='#ffffff', lw=1.0, ls='--') if gd is not None else None; t.plot(*g, '^', color='#d6211f', mec='white', mew=0.6, ms=6, zorder=6)
+    t.set_xlim(ext[0], ext[1]); t.set_ylim(ext[2], ext[3]); t.set_title(f'({"bcde"[col]}) {NAME[k]}\n' + (f'gauge domain {b.to_crs(5070).area.sum()/1e6:.1f} km$^2$ (NLDI basin 19.1), ' if k == 'md' else f'{b.to_crs(5070).area.sum()/1e6:.0f} km$^2$, ') + f'{np.nanmin(dem[mask]):.0f}\u2013{np.nanmax(dem[mask]):.0f} m', fontsize=6.0, loc='left')
     t.locator_params(axis='x', nbins=2); t.locator_params(axis='y', nbins=3); t.tick_params(labelsize=5.5)
     L = KM[k] / (111.32 * np.cos(np.radians(lat))); sx, sy = ext[0] + 0.05 * (ext[1] - ext[0]), ext[2] + 0.04 * (ext[3] - ext[2]); t.plot([sx, sx + L], [sy, sy], 'k-', lw=2.0, solid_capstyle='butt', zorder=7); t.text(sx + L / 2, sy + 0.015 * (ext[3] - ext[2]), f'{KM[k]} km', ha='center', va='bottom', fontsize=5.5, zorder=7, bbox=dict(fc='white', ec='none', alpha=0.6, pad=0.5))
     u = fig.add_subplot(gs[2, col]); u.imshow(np.ma.masked_where(cl == 0, cl), cmap=cmap, vmin=0, vmax=len(CLS), extent=ext, aspect=asp, interpolation='nearest'); b.boundary.plot(ax=u, color='black', lw=1.1); gd.boundary.plot(ax=u, color='#ffffff', lw=0.9, ls='--') if gd is not None else None; u.plot(*g, '^', color='#d6211f', mec='white', mew=0.6, ms=6, zorder=6)
@@ -46,6 +47,6 @@ for col, k in enumerate(BASIN):
     u.set_xlabel('  '.join(f'{c[0].split(",")[0][:3]} {v:.0f}%' for c, v in zip(CLS, share[k]) if v >= 1), fontsize=5.2, labelpad=2)
 ax.set_xlim(-126, -64); ax.set_ylim(24, 50); ax.set_aspect(1.25); ax.set_xticks([-120, -100, -80]); ax.set_yticks([30, 40, 50]); ax.tick_params(labelsize=6.5)
 ax.set_xlabel('longitude (degrees)', fontsize=6.5); ax.set_ylabel('latitude (degrees)', fontsize=6.5); ax.set_title('(a) The four catchments', fontsize=7.5, loc='left')
-h = [Patch(fc=c, ec='none', label=n) for n, c, _ in CLS] + [plt.Line2D([], [], color='#1f5fa8', lw=1, label='NLDI streams'), plt.Line2D([], [], color='k', lw=1.1, label='NLDI basin'), plt.Line2D([], [], color='#888888', lw=0.9, ls='--', label='Sligo gauge domain'), plt.Line2D([], [], marker='^', color='#d6211f', ls='', label='USGS gauge')]
+h = [Patch(fc=c, ec='none', label=n) for n, c, _ in CLS] + [plt.Line2D([], [], color='#1f5fa8', lw=1, label='NLDI streams'), plt.Line2D([], [], color='k', lw=1.1, label='basin (Sligo: gauge domain)'), plt.Line2D([], [], color='#888888', lw=0.9, ls='--', label='Sligo NLDI basin'), plt.Line2D([], [], marker='^', color='#d6211f', ls='', label='USGS gauge')]
 fig.legend(handles=h, loc='lower center', ncol=4, fontsize=6, frameon=False, bbox_to_anchor=(0.5, 0.0))
 fig.savefig('fig_sites.pdf', bbox_inches='tight'); fig.savefig('fig_sites.png', dpi=200, bbox_inches='tight'); json.dump(share, open('mapdata/landcover_shares.json', 'w')); print({k: [round(x) for x in v] for k, v in share.items()})
