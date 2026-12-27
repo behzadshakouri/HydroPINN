@@ -64,3 +64,9 @@ folder's README for the finite protocol and limits. The original primary
 experiment and its FFN controls remain frozen; this is not a silent repair of
 the paper's score table or an independent confirmation. New weights/scalers
 are saved externally; historical missing checkpoints are not reconstructed.
+
+
+Figure display names now distinguish `FFN-original` from the separately tested
+`FFN-log1p`. This changes presentation, not the saved scientific arrays or the
+original metric evidence. The main table's original and revised panels must
+remain separate when regenerating the external manuscript.

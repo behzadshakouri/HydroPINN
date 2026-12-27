@@ -71,7 +71,7 @@ out.append(r'''Figure~\ref{fig:architecture} summarises the five methods and the
 \begin{figure}[ht]
     \centering
     \includegraphics[width=0.95\linewidth]{figs/fig_architecture.pdf}
-    \caption{The five methods and the water-balance penalty. The FFN and LSTM predict standardised discharge from rainfall and seasonal terms. The four-output architecture also includes auxiliary storage outputs, which enter only the penalty and are unused at $\lambda=0$. The frozen process-model calibration supplies storage scales and the ET law (possibly scaled by $m$); the residual normaliser $\sigma$ instead comes from training-period discharge. FFN-PINN and LSTM-PINN use the fixed penalty weights, while PINN denotes the FFN with a large weight $\lambda$. This is a loss constraint, not a recursively enforced storage balance.}
+    \caption{The five methods and the water-balance penalty. The FFN and LSTM predict standardised discharge from rainfall and seasonal terms. The four-output architecture also includes auxiliary storage outputs, which enter only the penalty and are unused at $\lambda=0$. The frozen process-model calibration supplies storage scales and the ET law (possibly scaled by $m$); the residual normaliser $\sigma$ instead comes from training-period discharge. FFN-PINN and LSTM-PINN use the fixed penalty weights, while PINN denotes the FFN with a large weight $\lambda$. This is a loss constraint, not a recursively enforced storage balance. The revised FFN-log1p changes only four input transforms and is reported separately in Table~\ref{tab:five}B; the penalty comparisons shown here use the original features.}
     \label{fig:architecture}
 \end{figure}
 ''')

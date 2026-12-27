@@ -85,3 +85,14 @@ The corresponding protocol, receipts, weights/scalers and full numerical
 review remain in the external results folder. The paper adds a clearly labelled
 post hoc supplement and preserves its original primary tables and penalty
 comparisons. No default C++ feature recipe is changed by this research script.
+
+
+## Paper recipe keys
+
+The main score table now has two explicit panels: A retains the original
+matched penalty experiment (`FFN-original`, squared rain features); B reports
+`FFN-log1p` at Neversink (NSE0.302, PBIAS+2.6%). Other catchments are marked
+not tested for the revised recipe. The abstract, methods, discussion,
+conclusions, captions and supplementary note distinguish these keys. Original
+plots use the `FFN-original` display label; no new penalty-minus-control effect
+is computed by substituting log1p predictions into an original comparison.

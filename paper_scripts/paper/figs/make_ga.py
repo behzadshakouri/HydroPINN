@@ -76,5 +76,5 @@ T(86.5, 39.6, 'one line per catchment (colours as on the left)', fontsize=12.5, 
 for xa in (30.6, 68.6): ax.annotate('', (xa + 2, 24), (xa, 24), arrowprops=dict(arrowstyle='-|>', color=GREY, lw=2.4, mutation_scale=22))
 ax.add_patch(Rectangle((1.5, -7.2), 97.0, 4.6, fc=NAVY, ec='none'))
 ax.text(3.2, -4.9, 'A water-balance penalty mainly moves volume, mainly when modelled evapotranspiration is too low', color='white', fontsize=22, fontweight='bold', va='center')
-T(1.5, -9.4, 'Four catchments  \u2022  one training recipe  \u2022  a diagnostic index and a correction rule, not an accuracy gain', fontsize=16, va='center', color=GREY)
+T(1.5, -9.4, 'Primary penalty study  \u2022  four catchments  \u2022  a diagnostic index and a correction rule, not an accuracy gain', fontsize=16, va='center', color=GREY)
 fig.savefig('graphical_abstract_v2.pdf'); fig.savefig('graphical_abstract_v2.png', dpi=150)

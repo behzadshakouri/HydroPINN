@@ -26,7 +26,7 @@ b.set_yticks(range(3));b.set_yticklabels(labels,fontsize=8);b.invert_yaxis();b.a
 for j in range(2):
  a=fig.add_subplot(gs[1,j]);a.axhline(0,color=v1style.GREY,lw=.7)
  for (arch,st),(xs,dn,dp,col,ls) in ns['sets'].items():
-  v=np.array(dn if j==0 else dp);mk='o' if arch=='LSTM' else '^';a.errorbar(xs,v[:,0],yerr=[v[:,0]-v[:,1],v[:,2]-v[:,0]],fmt=mk,color=col,ls=ls,ms=5,mfc=col if st=='Sligo' else 'white',capsize=2,elinewidth=.8,lw=1,label=f'{arch}, {st}')
+  v=np.array(dn if j==0 else dp);mk='o' if arch=='LSTM' else '^';a.errorbar(xs,v[:,0],yerr=[v[:,0]-v[:,1],v[:,2]-v[:,0]],fmt=mk,color=col,ls=ls,ms=5,mfc=col if st=='Sligo' else 'white',capsize=2,elinewidth=.8,lw=1,label=f'{"FFN-original" if arch=="FFN" else arch}, {st}')
  a.set_xscale('log');a.set_xticks([1,10,100,1000]);a.set_xticklabels(['1','10','100','1000']);a.set_xlabel('Penalty weight $\\lambda$');a.set_ylabel('Added NSE' if j==0 else 'Added PBIAS (percentage points)');a.set_title('c  Accuracy against penalty weight' if j==0 else 'd  Bias against penalty weight',loc='left',fontweight='bold',fontsize=10)
  if j==1:a.legend(loc='upper left',fontsize=8)
 fig.text(.5,.005,'95% bootstrap intervals · differences from the penalty-free network · FFN comparisons descriptive',ha='center',fontsize=8,color=v1style.GREY)
