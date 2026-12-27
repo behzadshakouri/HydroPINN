@@ -52,3 +52,15 @@ imperfect-correlation term`. The correlation term is not a diagnosis of timing
 error or causation. No observations are fetched and no model is fitted or run.
 The frozen original scores remain the primary study outcomes; this audit does
 not authorize retraining or replacement of weak results.
+
+
+## Separate post hoc Neversink feature-response test
+
+`posthoc_neversink_features/` contains the source, fabricated preflight,
+one-shot runner, checkpoint/reload support, independent verifier and diagnostic
+plots for the declared follow-up to the weak plain FFN. It replaces only the
+four squared short-memory rainfall filters with log1p versions. See that
+folder's README for the finite protocol and limits. The original primary
+experiment and its FFN controls remain frozen; this is not a silent repair of
+the paper's score table or an independent confirmation. New weights/scalers
+are saved externally; historical missing checkpoints are not reconstructed.
