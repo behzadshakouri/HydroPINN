@@ -71,7 +71,7 @@ out.append(r'''Figure~\ref{fig:architecture} summarises the five methods and the
 \begin{figure}[ht]
     \centering
     \includegraphics[width=0.95\linewidth]{figs/fig_architecture.pdf}
-    \caption{The five methods and the water-balance penalty. The FFN and LSTM predict standardised discharge from rainfall alone; FFN-PINN and LSTM-PINN add an auxiliary storage head whose outputs enter only the penalty, computed with the calibrated process model (possibly with its evapotranspiration scaled by $m$); the PINN is the FFN with a large weight $\lambda$.}
+    \caption{The five methods and the water-balance penalty. The FFN and LSTM predict standardised discharge from rainfall and seasonal terms. The four-output architecture also includes auxiliary storage outputs, which enter only the penalty and are unused at $\lambda=0$. The frozen process-model calibration supplies storage scales and the ET law (possibly scaled by $m$); the residual normaliser $\sigma$ instead comes from training-period discharge. FFN-PINN and LSTM-PINN use the fixed penalty weights, while PINN denotes the FFN with a large weight $\lambda$. This is a loss constraint, not a recursively enforced storage balance.}
     \label{fig:architecture}
 \end{figure}
 ''')
@@ -114,8 +114,8 @@ out.append(res)
 out.append(r'''
 \begin{figure}[ht]
     \centering
-    \includegraphics[width=0.85\linewidth]{figs/fig_dose_response.pdf}
-    \caption{Volume bias added by the water-balance penalty (LSTM, penalised minus penalty-free) against the capacity-to-demand index $s$, which scales with the evapotranspiration multiplier $m$. Bars are 95\,\% two-level bootstrap intervals; the grey band is $\pm5$ points; values are in Tables~\ref{tab:misspec} and~\ref{tab:gauges}. Points at the same $m$ in different catchments sit at different $s$ because $s$ depends on the catchment's rain and flow; the Sligo Creek and Neversink markers are shifted slightly sideways (by 6\,\%) so that points at almost the same $s$ remain visible.}
+    \includegraphics[width=\linewidth]{figs/fig_dose_response.pdf}
+    \caption{Volume bias added by the water-balance penalty (LSTM, penalised minus penalty-free) against the capacity-to-demand index $s$, which scales with the evapotranspiration multiplier $m$. Bars are 95\,\% two-level bootstrap intervals; the grey band is $\pm5$ points; values are in Tables~\ref{tab:misspec} and~\ref{tab:gauges}. Points at the same $m$ in different catchments sit at different $s$ because $s$ depends on the catchment's rain and flow; the catchments are shown in separate panels with common axes, and all markers use their reported $s$ without horizontal offsets. The dashed line at $s=1$ denotes capacity equality, not a guarantee of water-budget closure.}
     \label{fig:dose}
 \end{figure}
 ''')
@@ -164,6 +164,7 @@ main = main.replace(_old1, 'Streamflow is distributed by USGS NWIS, basin outlin
 open('paper.tex', 'w', encoding='utf8').write(main)
 pre = L(1, 47).replace('\\begin{document}', '\\usepackage{placeins}\n\\usepackage{xr-hyper}\n\\externaldocument{paper}\n\\renewcommand{\\thesection}{S\\arabic{section}}\n\\renewcommand{\\thetable}{S\\arabic{table}}\n\\renewcommand{\\thefigure}{S\\arabic{figure}}\n\\begin{document}')
 legtxt = legtxt.replace('\\appendix\n', '')
+pre = pre.replace('\\begin{document}', '\\usepackage{longtable}\n\\begin{document}', 1)
 sup = pre + '\n\\begin{center}{\\large\\bfseries Supplementary material: misspecification study, follow-up analyses and the earlier residual-correction comparison}\\end{center}\n' + legtxt + '\n\\bibliography{ascexmpl-new.bib}\n\\end{document}\n'
 sup = sup.replace('disclosed in the study record', 'disclosed in the supplement')
 open('supplement.tex', 'w', encoding='utf8').write(sup)
